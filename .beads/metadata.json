@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "payroll",
+  "project_id": "f37edf65-19b0-4b05-89e8-f31a86f5ed3c"
+}
