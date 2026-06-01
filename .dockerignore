@@ -1,0 +1,35 @@
+# Dependencies (reinstalled inside the image)
+node_modules
+**/node_modules
+
+# Build & cache artifacts (regenerated inside the image)
+.turbo
+**/.turbo
+dist
+**/dist
+apps/web/dist
+apps/api/public
+_static
+prod-server
+**/prod-server
+
+# Local env / secrets — never bake into the image
+.env
+.env.*
+!.env.docker.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# VCS & tooling
+.git
+.gitignore
+.husky
+.idea
+.vscode
+
+# Docs / misc
+*.md
+LICENSE
+*.log
+.DS_Store

@@ -1,0 +1,21 @@
+{
+  "name": "@payrollinc/config",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "scripts": {
+    "build": "tsc",
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.4",
+    "eslint": "^9.39.2",
+    "typescript": "~5.8.3"
+  }
+}
