@@ -1,5 +1,6 @@
 export * from './contractor';
 export * from './enums';
+export * from './payments';
 export * from './performer-fields';
 export * from './primitives';
 export * from './schemas';

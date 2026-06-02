@@ -11,6 +11,7 @@ import { clientRoutes } from './routes/clients';
 import { contractorRoutes } from './routes/contractors';
 import { developerRoutes } from './routes/developers';
 import { healthRoutes } from './routes/health';
+import { paymentsRoutes } from './routes/payments';
 import { performerRoutes } from './routes/performers';
 import { projectRoutes } from './routes/projects';
 import { cbrCurrencyRoutes, ratesRoutes } from './routes/rates';
@@ -86,6 +87,12 @@ const apiRoutes = app
 // TS serializer limit (TS7056) — the route is registered at runtime all the
 // same. The web app calls it via the typed `apiFetch` client, not `hc<ApiRoutes>`.
 apiRoutes.route('/assignments', assignmentRoutes);
+
+// Payments — monthly entries, status workflow, defer/reserve, guards (epic
+// payroll-b7w / F-16..F-18, F-21). Curator-scoped (G-01). Mounted standalone
+// (like /assignments) to keep the accumulated Hono RPC type within the TS
+// serializer limit; the web app calls it via the typed `apiFetch` client.
+apiRoutes.route('/payments', paymentsRoutes);
 
 app.use('/assets/*', serveStatic({ root: '/app/_static' }));
 app.get('/', serveStatic({ path: '/app/_static/index.html' }));

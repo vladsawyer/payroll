@@ -28,7 +28,9 @@ export async function seedDevUsers(): Promise<void> {
 
     if (!existing) {
       // signUpEmail hashes the password and creates the linked `account` row.
-      await auth.api.signUpEmail({ body: { email: u.email, password: DEV_PASSWORD, name: u.name } });
+      await auth.api.signUpEmail({
+        body: { email: u.email, password: DEV_PASSWORD, name: u.name },
+      });
     }
 
     // Sign-up forces `defaultValue: 'docrole'`, so always re-assert the target role.
