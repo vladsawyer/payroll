@@ -13,8 +13,8 @@ import {
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
 import { ValidationError } from '../../lib/errors';
-import { createPerformer, softDeletePerformer } from '../performers';
 import { ruOnly } from '../../test-helpers/performers';
+import { createPerformer, softDeletePerformer } from '../performers';
 
 const reg = {
   monthlyEntries: [] as string[],

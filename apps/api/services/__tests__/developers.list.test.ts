@@ -19,7 +19,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  if (seededDevs.length) await db.delete(developers).where(inArray(developers.id, seededDevs.splice(0)));
+  if (seededDevs.length)
+    await db.delete(developers).where(inArray(developers.id, seededDevs.splice(0)));
   await db.delete(user).where(eq(user.id, userId));
 });
 

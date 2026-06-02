@@ -6,10 +6,12 @@ import { auth } from './lib/auth';
 import { ServiceError } from './lib/errors';
 import { requireRole } from './lib/rbac';
 import { authRoutes } from './routes/auth';
+import { clientRoutes } from './routes/clients';
 import { contractorRoutes } from './routes/contractors';
 import { developerRoutes } from './routes/developers';
 import { healthRoutes } from './routes/health';
 import { performerRoutes } from './routes/performers';
+import { projectRoutes } from './routes/projects';
 import { userRoutes } from './routes/users';
 
 const app = new Hono();
@@ -55,6 +57,10 @@ const apiRoutes = app
   .route('/contractors', contractorRoutes)
   // Directories — Performers (F-10) + nested contracts (F-11). DocRole-only.
   .route('/performers', performerRoutes)
+  // Clients + per-client role tariffs (F-05). Shared module, all curators (G-01).
+  .route('/clients', clientRoutes)
+  // Projects + subprojects + nested team routes (F-06..F-09). Shared (G-01).
+  .route('/projects', projectRoutes)
   // Better Auth + invite + login rate-limit (F-01/F-02), one /auth/** owner.
   .route('/auth', authRoutes)
   // Smoke route proving the requireRole guard is wired end-to-end (200/401/403).

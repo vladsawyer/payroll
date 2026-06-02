@@ -1,14 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
-import {
-  assignments,
-  clients,
-  developers,
-  projects,
-  user,
-} from '@payrollinc/database/schema';
+import { assignments, clients, developers, projects, user } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
-import { deleteUserCascade, seedUserWithSession, type SeededUser } from '../../test-helpers/auth';
+import { deleteUserCascade, type SeededUser, seedUserWithSession } from '../../test-helpers/auth';
 
 const app = (await import('../../app')).default;
 
@@ -121,7 +115,9 @@ describe('DELETE /api/v1/developers/:id (payroll-tpp E15)', () => {
     await db.insert(clients).values({ id: cid, name: 'C', curatorUserId: curator.id });
     reg.clients.push(cid);
     const pid = crypto.randomUUID();
-    await db.insert(projects).values({ id: pid, clientId: cid, curatorUserId: curator.id, name: 'P' });
+    await db
+      .insert(projects)
+      .values({ id: pid, clientId: cid, curatorUserId: curator.id, name: 'P' });
     reg.projects.push(pid);
     const aid = crypto.randomUUID();
     await db.insert(assignments).values({
@@ -153,8 +149,8 @@ describe('AuthZ (payroll-tpp E16, UR-12)', () => {
     const { res } = await createDev('Куратор-создал');
     expect(res.status).toBe(201);
     expect((await app.request('/api/v1/developers')).status).toBe(401);
-    expect(
-      (await app.request('/api/v1/developers', { method: 'POST', body: '{}' })).status
-    ).toBe(401);
+    expect((await app.request('/api/v1/developers', { method: 'POST', body: '{}' })).status).toBe(
+      401
+    );
   });
 });

@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import {
-  contractors,
-  performerContracts,
-  performers,
-  user,
-} from '@payrollinc/database/schema';
+import { contractors, performerContracts, performers, user } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
 import { ValidationError } from '../../lib/errors';
@@ -43,10 +38,16 @@ beforeEach(async () => {
   performerId2 = crypto.randomUUID();
   await db.insert(performers).values([{ id: performerId }, { id: performerId2 }]);
   reg.performers.push(performerId, performerId2);
-  const ru = await createContractor({ jurisdiction: 'RU', orgForm: 'ООО', companyName: 'ООО RU' }, userId);
+  const ru = await createContractor(
+    { jurisdiction: 'RU', orgForm: 'ООО', companyName: 'ООО RU' },
+    userId
+  );
   reg.contractors.push(ru.id);
   ruContractor = ru.id;
-  const us = await createContractor({ jurisdiction: 'US', usOrgForm: 'LLC', usCompanyName: 'US LLC' }, userId);
+  const us = await createContractor(
+    { jurisdiction: 'US', usOrgForm: 'LLC', usCompanyName: 'US LLC' },
+    userId
+  );
   reg.contractors.push(us.id);
   usContractor = us.id;
 });
@@ -64,7 +65,11 @@ afterEach(async () => {
 });
 
 async function mk(contractorId: string, jurisdiction: 'RU' | 'US', contractExists = false) {
-  const row = await createContract(performerId, { contractorId, jurisdiction, contractExists }, userId);
+  const row = await createContract(
+    performerId,
+    { contractorId, jurisdiction, contractExists },
+    userId
+  );
   reg.performerContracts.push(row.id);
   return row;
 }
@@ -130,7 +135,10 @@ describe('list with soft-deleted contractor (payroll-1ho D11)', () => {
     const row = await mk(ruContractor, 'RU');
     // Soft-delete the contractor directly (the service guard would 422 because a
     // contract references it; this asserts the suffix surfacing on the join).
-    await db.update(contractors).set({ deletedAt: new Date() }).where(eq(contractors.id, ruContractor));
+    await db
+      .update(contractors)
+      .set({ deletedAt: new Date() })
+      .where(eq(contractors.id, ruContractor));
     const rows = await listContractsForPerformer(performerId);
     expect(rows.find((r) => r.id === row.id)?.displayName).toContain('[Отключён]');
   });

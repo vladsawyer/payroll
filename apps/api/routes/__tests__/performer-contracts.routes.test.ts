@@ -1,13 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
-import {
-  contractors,
-  performerContracts,
-  performers,
-} from '@payrollinc/database/schema';
+import { contractors, performerContracts, performers } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
 import { createContractor } from '../../services/contractors';
-import { seedUserWithSession, type SeededUser } from '../../test-helpers/auth';
+import { type SeededUser, seedUserWithSession } from '../../test-helpers/auth';
 
 const app = (await import('../../app')).default;
 

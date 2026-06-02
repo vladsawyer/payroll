@@ -46,9 +46,7 @@ describe('contractorCreateSchema — XOR at the edge (payroll-34e B)', () => {
   });
 
   test('orgForm not in the enum → ZodError (B7)', () => {
-    expect(() =>
-      contractorCreateSchema.parse(ruPayload({ orgForm: 'НЕ_ФОРМА' }))
-    ).toThrow();
+    expect(() => contractorCreateSchema.parse(ruPayload({ orgForm: 'НЕ_ФОРМА' }))).toThrow();
   });
 });
 

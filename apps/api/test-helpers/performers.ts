@@ -54,11 +54,21 @@ export function seedPerformer(overrides: Partial<PerformerCreate> = {}): Perform
 }
 
 export function ruOnly(overrides: Partial<PerformerCreate> = {}): PerformerCreate {
-  return { workEmail: 'ru@example.com', edoEnabled: false, ...RU_BLOCK, ...overrides } as PerformerCreate;
+  return {
+    workEmail: 'ru@example.com',
+    edoEnabled: false,
+    ...RU_BLOCK,
+    ...overrides,
+  } as PerformerCreate;
 }
 
 export function usOnly(overrides: Partial<PerformerCreate> = {}): PerformerCreate {
-  return { workEmail: 'us@example.com', edoEnabled: false, ...US_BLOCK, ...overrides } as PerformerCreate;
+  return {
+    workEmail: 'us@example.com',
+    edoEnabled: false,
+    ...US_BLOCK,
+    ...overrides,
+  } as PerformerCreate;
 }
 
 export function both(overrides: Partial<PerformerCreate> = {}): PerformerCreate {

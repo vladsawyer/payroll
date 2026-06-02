@@ -32,3 +32,7 @@ export const monthKey = z.string().regex(/^\d{4}-\d{2}$/, 'must be a month key (
 
 // text UUID PK — any non-empty string (no format enforcement per plan).
 export const id = z.string().min(1);
+
+// ISO-4217-style 3-letter currency code (e.g. 'USD', 'RUB'). Exactly 3 chars;
+// the DB column is varchar(3). Used by clients/roles/members request inputs.
+export const currencyCode = z.string().regex(/^[A-Za-z]{3}$/, 'must be a 3-letter currency code');

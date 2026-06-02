@@ -7,7 +7,7 @@
     "dev": "bun run --hot index.ts",
     "build": "bun build index.ts --outdir dist --target bun",
     "start": "bun index.ts",
-    "test": "bun test --env-file=../../.env lib routes services test-helpers",
+    "test": "bun test --env-file=../../.env lib routes services test-helpers db",
     "lint": "eslint .",
     "type-check": "tsc --noEmit"
   },

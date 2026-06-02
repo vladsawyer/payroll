@@ -1,14 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import {
-  performerPersonalDataHistory,
-  performers,
-  user,
-} from '@payrollinc/database/schema';
+import { performerPersonalDataHistory, performers, user } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
-import { createPerformer, updatePerformer } from '../performers';
-import { diffPerformerHistory, listPerformerHistory } from '../performer-history';
 import { ruOnly } from '../../test-helpers/performers';
+import { diffPerformerHistory, listPerformerHistory } from '../performer-history';
+import { createPerformer, updatePerformer } from '../performers';
 
 const reg: string[] = [];
 let userId: string;

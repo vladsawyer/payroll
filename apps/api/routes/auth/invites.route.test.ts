@@ -3,7 +3,7 @@ import { account, user, userInvites } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
 import { hashInviteToken } from '../../lib/invite-token';
-import { seedUserWithSession, type SeededUser } from '../../test-helpers/auth';
+import { type SeededUser, seedUserWithSession } from '../../test-helpers/auth';
 
 // Mock email so invite/accept never hit Resend.
 let sendImpl: (a: unknown) => Promise<unknown> = async () => ({ data: {}, error: null });

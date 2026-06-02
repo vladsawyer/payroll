@@ -1,11 +1,8 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test';
-import {
-  performerPersonalDataHistory,
-  performers,
-} from '@payrollinc/database/schema';
+import { performerPersonalDataHistory, performers } from '@payrollinc/database/schema';
 import { inArray } from 'drizzle-orm';
 import { db } from '../../db';
-import { seedUserWithSession, type SeededUser } from '../../test-helpers/auth';
+import { type SeededUser, seedUserWithSession } from '../../test-helpers/auth';
 import { ruOnly } from '../../test-helpers/performers';
 
 const app = (await import('../../app')).default;

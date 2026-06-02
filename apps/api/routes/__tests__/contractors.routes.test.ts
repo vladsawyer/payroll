@@ -1,12 +1,8 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test';
-import {
-  contractors,
-  performerContracts,
-  performers,
-} from '@payrollinc/database/schema';
+import { contractors, performerContracts, performers } from '@payrollinc/database/schema';
 import { inArray } from 'drizzle-orm';
 import { db } from '../../db';
-import { seedUserWithSession, type SeededUser } from '../../test-helpers/auth';
+import { type SeededUser, seedUserWithSession } from '../../test-helpers/auth';
 
 const app = (await import('../../app')).default;
 
@@ -108,14 +104,20 @@ describe('DELETE /api/v1/contractors/:id (payroll-34e G20)', () => {
       contractExists: true,
     });
     reg.performerContracts.push(pcId);
-    const blocked = await authed(`/api/v1/contractors/${cid}`, docrole.cookie, { method: 'DELETE' });
+    const blocked = await authed(`/api/v1/contractors/${cid}`, docrole.cookie, {
+      method: 'DELETE',
+    });
     expect(blocked.status).toBe(422);
     expect(((await blocked.json()) as { error: string }).error).toContain('Нельзя удалить');
 
     const { body: clean } = await createRu('ООО Свободная');
-    const okRes = await authed(`/api/v1/contractors/${(clean as { id: string }).id}`, docrole.cookie, {
-      method: 'DELETE',
-    });
+    const okRes = await authed(
+      `/api/v1/contractors/${(clean as { id: string }).id}`,
+      docrole.cookie,
+      {
+        method: 'DELETE',
+      }
+    );
     expect([200, 204]).toContain(okRes.status);
   });
 });

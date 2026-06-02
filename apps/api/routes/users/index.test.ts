@@ -1,16 +1,16 @@
-import { afterAll, afterEach, beforeAll, describe, expect, beforeEach, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import {
   assignments,
   clients,
   developers,
   monthlyEntries,
-  projectTeamMembers,
   projects,
+  projectTeamMembers,
   user,
 } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
-import { seedUserWithSession, deleteUserCascade, type SeededUser } from '../../test-helpers/auth';
+import { deleteUserCascade, type SeededUser, seedUserWithSession } from '../../test-helpers/auth';
 
 const app = (await import('../../app')).default;
 

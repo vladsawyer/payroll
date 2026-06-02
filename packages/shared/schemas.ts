@@ -20,7 +20,7 @@ import {
   roleEnum,
   systemAccessEnum,
 } from './enums';
-import { fx, id, isoDate, isoDateTime, money, spread } from './primitives';
+import { currencyCode, fx, id, isoDate, isoDateTime, money, spread } from './primitives';
 
 /* ============================================================================
  * Better Auth schemas (legacy; auth/app-shell imports these). Untouched.
@@ -178,6 +178,170 @@ export const projectInsertSchema = makeInsert(projectSelectSchema, AUDIT_SERVER_
   'subprojects',
 ]);
 export const projectPatchSchema = projectInsertSchema.partial();
+
+/* ---- Clients + roles request schemas (F-05 / payroll-7lo) ---------------
+ * Wire bodies use snake_case keys; `curator_user_id` is server-set (self) and is
+ * NOT accepted from the client — strict objects drop/ reject it. Money is a
+ * string decimal (G-19); currency is a 3-letter code (varchar(3)).
+ * ----------------------------------------------------------------------- */
+
+const clientName = z.string().trim().min(1, 'Название обязательно');
+
+/** POST /clients body. */
+export const createClientInput = z
+  .object({
+    name: clientName,
+    default_currency: currencyCode.optional(),
+    description: z.string().optional(),
+  })
+  .strict();
+export type CreateClientInput = z.infer<typeof createClientInput>;
+
+/** PATCH /clients/:id body (partial, no version — Tier-1 master). */
+export const updateClientInput = createClientInput.partial().strict();
+export type UpdateClientInput = z.infer<typeof updateClientInput>;
+
+/** POST /clients/:id/roles body. */
+export const createClientRoleInput = z
+  .object({
+    role_name: z.string().trim().min(1, 'Название роли обязательно'),
+    rate_type: rateTypeEnum,
+    rate: money,
+    currency: currencyCode,
+  })
+  .strict();
+export type CreateClientRoleInput = z.infer<typeof createClientRoleInput>;
+
+/** PATCH /clients/:id/roles/:roleId body (partial). */
+export const updateClientRoleInput = createClientRoleInput.partial().strict();
+export type UpdateClientRoleInput = z.infer<typeof updateClientRoleInput>;
+
+/* ---- Projects request schemas (F-06 / payroll-ymx) ----------------------
+ * subprojects is a whole jsonb string[] (replacement, never a merge). client_id
+ * is FK-validated server-side; curator_user_id is server-set (rejected here).
+ * ----------------------------------------------------------------------- */
+
+const subprojects = z.array(z.string().trim().min(1, 'Подпроект не может быть пустым'));
+
+/** POST /projects body. */
+export const createProjectInput = z
+  .object({
+    client_id: id,
+    name: z.string().trim().min(1, 'Название обязательно'),
+    description: z.string().optional(),
+    subprojects: subprojects.optional(),
+  })
+  .strict();
+export type CreateProjectInput = z.infer<typeof createProjectInput>;
+
+/** PATCH /projects/:id body (partial; subprojects replaced wholesale, [] clears). */
+export const updateProjectInput = z
+  .object({
+    name: z.string().trim().min(1).optional(),
+    description: z.string().optional(),
+    subprojects: subprojects.optional(),
+  })
+  .strict();
+export type UpdateProjectInput = z.infer<typeof updateProjectInput>;
+
+/* ---- Project team members request schemas (F-07 / payroll-dfn) ----------
+ * curator_user_id is the NOT-NULL routing key (INV-50) — mandatory in the
+ * payload even though routes are unscoped (G-01). Rate changes go through the
+ * dedicated rate endpoint (patchMemberInput rejects a rate field). Dates are
+ * YYYY-MM-DD; money is a string decimal.
+ * ----------------------------------------------------------------------- */
+
+/** POST /projects/:projectId/team body (add + onboard). */
+export const createMemberInput = z
+  .object({
+    project_id: id,
+    dev_id: id,
+    performer_id: id.optional(),
+    client_role_id: id.optional(),
+    curator_user_id: id, // routing key (INV-50) — required
+    start_date: isoDate,
+    rate: money,
+    rate_type: rateTypeEnum,
+    rate_currency: currencyCode,
+  })
+  .strict();
+export type CreateMemberInput = z.infer<typeof createMemberInput>;
+
+/** POST /projects/:projectId/team/:memberId/rate body (INV-34 rate change). */
+export const changeMemberRateInput = z
+  .object({
+    rate: money,
+    rate_type: rateTypeEnum,
+    rate_currency: currencyCode,
+    effective_from: isoDate,
+  })
+  .strict();
+export type ChangeMemberRateInput = z.infer<typeof changeMemberRateInput>;
+
+/**
+ * PATCH /projects/:projectId/team/:memberId body. Non-rate mutable fields + the
+ * optimistic-lock `version` (If-Match). A `rate` field is rejected — rate changes
+ * only flow through the rate endpoint.
+ */
+export const patchMemberInput = z
+  .object({
+    performer_id: id.nullable().optional(),
+    client_role_id: id.nullable().optional(),
+    curator_user_id: id.optional(),
+    start_date: isoDate.optional(),
+    version: z.number().int().nonnegative(),
+  })
+  .strict();
+export type PatchMemberInput = z.infer<typeof patchMemberInput>;
+
+/** POST /projects/:projectId/team/:memberId/offboard body. */
+export const offboardMemberInput = z.object({ end_date: isoDate }).strict();
+export type OffboardMemberInput = z.infer<typeof offboardMemberInput>;
+
+/* ---- System-access (onboarding) request schemas (F-08 / payroll-i9j) ----
+ * Fixed-list ENUM (systemAccessEnum). granted_date/revoked_date default to today
+ * server-side when omitted. Dates YYYY-MM-DD.
+ * ----------------------------------------------------------------------- */
+
+/** POST /…/access body (grant). */
+export const grantAccessInput = z
+  .object({
+    system: systemAccessEnum,
+    granted_date: isoDate.optional(),
+  })
+  .strict();
+export type GrantAccessInput = z.infer<typeof grantAccessInput>;
+
+/** POST /…/access/:accessId/revoke body. */
+export const revokeAccessInput = z.object({ revoked_date: isoDate.optional() }).strict();
+export type RevokeAccessInput = z.infer<typeof revokeAccessInput>;
+
+/* ---- 1:1 notes + events feed request schemas (F-09 / payroll-w55) -------
+ * Notes are Tier-3 (created_* only) but support hard update/delete. The
+ * project_team_events feed is append-only (never mutated). Dates YYYY-MM-DD.
+ * ----------------------------------------------------------------------- */
+
+/** POST /…/notes body. */
+export const createNoteInput = z
+  .object({
+    date: isoDate,
+    text: z.string().trim().min(1, 'Текст обязателен'),
+  })
+  .strict();
+export type CreateNoteInput = z.infer<typeof createNoteInput>;
+
+/** PATCH /…/notes/:noteId body (partial). */
+export const updateNoteInput = z
+  .object({
+    date: isoDate.optional(),
+    text: z.string().trim().min(1).optional(),
+  })
+  .strict();
+export type UpdateNoteInput = z.infer<typeof updateNoteInput>;
+
+/** GET /…/events query filter (read-only, append-only feed). */
+export const eventsQueryInput = z.object({ type: eventTypeEnum.optional() }).strict();
+export type EventsQueryInput = z.infer<typeof eventsQueryInput>;
 
 export const developerSelectSchema = z.object({
   id,

@@ -2,11 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { developers } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
-import {
-  createDeveloper,
-  getDeveloper,
-  updateDeveloper,
-} from '../developers';
+import { createDeveloper, getDeveloper, updateDeveloper } from '../developers';
 
 const seededDevs: string[] = [];
 const seededUsers: string[] = [];
@@ -31,7 +27,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  if (seededDevs.length) await db.delete(developers).where(inArray(developers.id, seededDevs.splice(0)));
+  if (seededDevs.length)
+    await db.delete(developers).where(inArray(developers.id, seededDevs.splice(0)));
   if (seededUsers.length) {
     const { user } = await import('@payrollinc/database/schema');
     await db.delete(user).where(inArray(user.id, seededUsers.splice(0)));

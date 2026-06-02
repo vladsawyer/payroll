@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { account, user, userInvites } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../db';
-import { hashInviteToken } from '../lib/invite-token';
 import { NotFoundError, ValidationError } from '../lib/errors';
+import { hashInviteToken } from '../lib/invite-token';
 
 // Mock email so accept/create never hits Resend; capture createNotification.
 let sendImpl: (a: unknown) => Promise<unknown> = async () => ({ data: {}, error: null });

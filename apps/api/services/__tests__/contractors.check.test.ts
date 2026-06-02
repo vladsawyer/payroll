@@ -3,11 +3,7 @@ import { contractors, user } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
 import { ValidationError } from '../../lib/errors';
-import {
-  createContractor,
-  createContractorRaw,
-  updateContractorRaw,
-} from '../contractors';
+import { createContractor, createContractorRaw, updateContractorRaw } from '../contractors';
 
 const reg: string[] = [];
 let userId: string;
@@ -51,11 +47,7 @@ describe('CHECK violation → 422 (payroll-34e D, INV-13 backstop)', () => {
     reg.push(c.id);
     // Null the active RU name and set the inactive US name → violates the CHECK.
     await expect(
-      updateContractorRaw(
-        c.id,
-        { companyName: null, usCompanyName: 'US Inc' },
-        userId
-      )
+      updateContractorRaw(c.id, { companyName: null, usCompanyName: 'US Inc' }, userId)
     ).rejects.toBeInstanceOf(ValidationError);
     // Original row unchanged.
     const [row] = await db.select().from(contractors).where(eq(contractors.id, c.id));

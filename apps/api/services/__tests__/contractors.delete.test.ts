@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import {
-  contractors,
-  performerContracts,
-  performers,
-  user,
-} from '@payrollinc/database/schema';
+import { contractors, performerContracts, performers, user } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
 import { ValidationError } from '../../lib/errors';

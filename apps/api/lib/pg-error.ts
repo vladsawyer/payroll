@@ -10,6 +10,7 @@
 /** Common SQLSTATEs the directory services map to a friendly 422. */
 export const PG_UNIQUE_VIOLATION = '23505';
 export const PG_CHECK_VIOLATION = '23514';
+export const PG_FK_VIOLATION = '23503';
 
 const isSqlState = (v: unknown): v is string => typeof v === 'string' && /^[0-9A-Z]{5}$/.test(v);
 

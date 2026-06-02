@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import {
-  contractors,
-  performerContracts,
-  performers,
-  user,
-} from '@payrollinc/database/schema';
+import { contractors, performerContracts, performers, user } from '@payrollinc/database/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '../../db';
 import { createContractor } from '../contractors';
@@ -34,10 +29,16 @@ beforeEach(async () => {
   performerId = crypto.randomUUID();
   await db.insert(performers).values({ id: performerId });
   reg.performers.push(performerId);
-  const ru = await createContractor({ jurisdiction: 'RU', orgForm: 'ООО', companyName: 'ООО RU' }, userId);
+  const ru = await createContractor(
+    { jurisdiction: 'RU', orgForm: 'ООО', companyName: 'ООО RU' },
+    userId
+  );
   reg.contractors.push(ru.id);
   ruContractor = ru.id;
-  const us = await createContractor({ jurisdiction: 'US', usOrgForm: 'LLC', usCompanyName: 'US LLC' }, userId);
+  const us = await createContractor(
+    { jurisdiction: 'US', usOrgForm: 'LLC', usCompanyName: 'US LLC' },
+    userId
+  );
   reg.contractors.push(us.id);
   usContractor = us.id;
 });
@@ -58,7 +59,13 @@ describe('createContract happy path (payroll-1ho A)', () => {
   test('RU contract on RU contractor → inserted, performerId from path (A1)', async () => {
     const row = await createContract(
       performerId,
-      { contractorId: ruContractor, jurisdiction: 'RU', contractExists: true, template: 'NDA', contractDate: '2026-05-01' },
+      {
+        contractorId: ruContractor,
+        jurisdiction: 'RU',
+        contractExists: true,
+        template: 'NDA',
+        contractDate: '2026-05-01',
+      },
       userId
     );
     reg.performerContracts.push(row.id);
