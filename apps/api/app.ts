@@ -12,6 +12,7 @@ import { developerRoutes } from './routes/developers';
 import { healthRoutes } from './routes/health';
 import { performerRoutes } from './routes/performers';
 import { projectRoutes } from './routes/projects';
+import { cbrCurrencyRoutes, ratesRoutes } from './routes/rates';
 import { userRoutes } from './routes/users';
 
 const app = new Hono();
@@ -62,7 +63,17 @@ const apiRoutes = app
   // Projects + subprojects + nested team routes (F-06..F-09). Shared (G-01).
   .route('/projects', projectRoutes)
   // Better Auth + invite + login rate-limit (F-01/F-02), one /auth/** owner.
+  // MUST be mounted before sibling param routes (e.g. /rates/:month): in Hono's
+  // RegExpRouter a later param mount can shadow this `/auth/**` wildcard and
+  // 404 the auth endpoints — so register the wildcard owner first.
   .route('/auth', authRoutes)
+  // Per-month calc params + active currencies + manual CBR trigger (F-29). FD
+  // R/W, curator R (NOT curator-scoped). Mounted AFTER /auth so its `:month`
+  // param route does not shadow the /auth/** wildcard.
+  .route('/rates', ratesRoutes)
+  // The cbr_currencies dictionary for the FD picker (separate static-only mount;
+  // see the comment in routes/rates/index.ts on the RegExpRouter conflict).
+  .route('/cbr-currencies', cbrCurrencyRoutes)
   // Smoke route proving the requireRole guard is wired end-to-end (200/401/403).
   // Downstream epics attach real role lists per the §2.1 matrix.
   .get('/_smoke', requireRole('fd'), (c) => c.json({ ok: true }));

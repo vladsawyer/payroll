@@ -7,7 +7,8 @@
     "dev": "bun run --hot index.ts",
     "build": "bun build index.ts --outdir dist --target bun",
     "start": "bun index.ts",
-    "test": "bun test --env-file=../../.env lib routes services test-helpers db",
+    "test": "bun test --env-file=../../.env lib routes services test-helpers db worker",
+    "seed:cbr": "bun run --env-file=../../.env services/seed-cbr-currencies.ts",
     "lint": "eslint .",
     "type-check": "tsc --noEmit"
   },
