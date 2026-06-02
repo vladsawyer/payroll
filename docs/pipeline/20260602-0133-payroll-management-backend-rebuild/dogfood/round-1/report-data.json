@@ -10,38 +10,229 @@
     "🏗 Базис: Hono + React + Drizzle + Better Auth (монорепо)"
   ],
   "kpis": [
-    {"value": "≈68%", "label": "средневзвешенное покрытие Test criteria по 16 эпикам", "color": "warn"},
-    {"value": "7 / 6 / 0 / 3", "label": "реализовано / частично / расходится / отсутствует", "color": null},
-    {"value": "9 / 13", "label": "сквозных сценариев работают", "color": "warn"},
-    {"value": "6", "label": "рантайм-дефектов (3 блокирующих UI)", "color": "bad"}
+    {
+      "value": "≈68%",
+      "label": "средневзвешенное покрытие Test criteria по 16 эпикам",
+      "color": "warn"
+    },
+    {
+      "value": "7 / 6 / 0 / 3",
+      "label": "реализовано / частично / расходится / отсутствует",
+      "color": null
+    },
+    { "value": "9 / 13", "label": "сквозных сценариев работают", "color": "warn" },
+    { "value": "6", "label": "рантайм-дефектов (3 блокирующих UI)", "color": "bad" }
   ],
   "verdict_html": "<b>Итоговая оценка.</b> Бэкенд <b>зрелый и работает</b>: вход под всеми ролями, RBAC-скоупинг (403/401), ленивый upsert ставок, идемпотентность, сериализация PII, машины статусов — всё подтверждено curl-пробами и 866 зелёными API-тестами. <b>Однако продукт неработоспособен на нескольких ключевых пользовательских путях из-за дефектов фронтенда</b>, которые код-ревью и юнит-гейты структурно не видели. Один <b>системный баг fetch-хелпера</b> (<code>apps/web/src/lib/api.ts</code>: спред <code>...init</code> затирает заголовок <code>content-type</code>) ломает все запросы с кастомным заголовком — в частности, ФД <b>не может задать рабочие дни/курсы</b> (PATCH уходит как <code>text/plain</code> → 422), значит «Параметры расчёта» никогда не станут готовы, что в свою очередь блокирует splits и синк таймшита. Второй <b>системный баг роутинга</b> (родительские list-маршруты <code>clients</code>/<code>projects</code>/<code>performers</code> не рендерят <code>&lt;Outlet/&gt;</code>) делает <b>недостижимыми</b> страницы детали клиента (тарифы ролей), карточку проекта (drill-down), форму создания/редактирования исполнителя и сетку таймшита. Плюс пункт меню «Таймшит» ведёт на несуществующий <code>/timesheet</code> (404), а «Свод выплат» у ФД рендерит <b>пустой экран</b>. Чисто рабочие сквозные пути: вход/редиректы/выход, дашборд ФД, справочник плательщиков, справочник заказчиков (создание), реимбурс-форма с валидацией, админ-пользователи + инвайт, тема/брендинг.",
   "root_cause_html": "<b>Корневая причина — отсутствие e2e/UI-гейта в стадии реализации.</b> По <code>trace.jsonl</code> стадия implement прогоняла только <span class=\"mono\">code-reviewer</span> (статический ревью диффа) и юнит/интеграционные тесты API. Ни один гейт <b>не запускал реальный браузер под живой сессией</b>. Поэтому дефекты, видимые лишь при настоящей навигации — затёртый <code>content-type</code>, маршруты без <code>&lt;Outlet/&gt;</code>, мёртвый пункт меню, пустой экран свода — прошли все проверки: бэкенд-контракты тестировались напрямую (минуя fetch-хелпер веба), а рендер вложенных маршрутов юнит-тесты компонентов не покрывали.",
   "urs": [
-    {"id":"payroll-efy","title":"Auth: вход/редирект/rate-limit/инвайт/админ/восстановление","status":"implemented","pct":92,"gaps":["полный поток восстановления пароля (токен+reset) не прогнан в UI до конца — best-effort email вне песочницы","инвайт отправлен (диалог закрылся ок), приём по токену не доведён до создания юзера в этом прогоне"]},
-    {"id":"payroll-0tg","title":"Shell: сайдбар по ролям, violet-тема, ru-RU, колокольчик","status":"implemented","pct":85,"gaps":["публичный лендинг (<code>/</code>) до входа остался бойлерплейтом «Welcome / clean full-stack starter» с ссылкой /register — не заменён брендингом","экран 404 (<code>/timesheet</code>) — голый «Not Found» без шелла/стилей","справочник «Заказчики» (<code>/clients</code>) не вынесен в сайдбар куратора — страница есть, но недостижима из навигации"]},
-    {"id":"payroll-hzj","title":"FD дашборд + нотификации + email-политика","status":"implemented","pct":88,"gaps":["колокольчик при 0 нотификаций не раскрывает видимого поповера (нечего показать) — поведение при непустом списке не проверено вживую","email best-effort вне песочницы не верифицируется"]},
-    {"id":"payroll-eho","title":"Справочники: performers (PII+история), контракты, плательщики, разработчики","status":"partial","pct":60,"gaps":["<b>БЛОКЕР:</b> форма создания/редактирования исполнителя (<code>/performers/new</code>, <code>/performers/$id</code>) недостижима — <code>performers.tsx</code> не рендерит <code>&lt;Outlet/&gt;</code>, рендерится список вместо формы (бэкенд создаёт исполнителя с PII корректно — подтверждено curl)","у DocRole нет пункта «Разработчики» в сайдбаре, страницы разработчиков в UI нет (создание/поиск только через API, 201 + триграмма работают)","история ПДн (30-полей snapshot) не проверена в UI из-за недостижимой формы"]},
-    {"id":"payroll-v80","title":"Клиенты, проекты и команды (общий модуль)","status":"partial","pct":55,"gaps":["<b>БЛОКЕР:</b> деталь клиента (<code>/clients/$id</code>) недостижима — <code>clients.tsx</code> без <code>&lt;Outlet/&gt;</code> → тарифы ролей по клиенту не открыть","<b>БЛОКЕР:</b> карточка проекта (<code>/projects/$id</code>, 3-уровневый drill-down) недостижима — <code>projects.tsx</code> без <code>&lt;Outlet/&gt;</code>","в списке проектов колонка «Заказчик» рендерит статичный текст «Заказчик» вместо имени клиента (хардкод в <code>projects.tsx</code>)","создание клиента и проекта (диалоги) работают; команда участников/онбординг/заметки не проверены (живут в недостижимой карточке проекта)"]},
-    {"id":"payroll-n61","title":"Назначения + два резолвера эффективной ставки","status":"partial","pct":55,"gaps":["страница «Настройка» (<code>/assignments</code>) и диалог создания доступны и рендерятся","сквозное авто-создание при синке не проверено — синк недостижим из UI (см. payroll-9f5)","резолверы ставок покрыты только API-тестами, в UI не наблюдаемы без данных"]},
-    {"id":"payroll-9f5","title":"Сетка таймшита + syncToPayments","status":"missing","pct":15,"gaps":["<b>БЛОКЕР:</b> пункт меню «Таймшит» ведёт на <code>/timesheet</code> → <b>404 Not Found</b>; такого маршрута нет","<b>БЛОКЕР:</b> единственный маршрут сетки <code>/clients/$id/timesheet</code> недостижим (родитель <code>clients</code> без <code>&lt;Outlet/&gt;</code> рендерит список)","следовательно сетка часов, FT-кнопка, оверрайды и кнопка «→ В выплаты» (syncToPayments) недоступны пользователю; идемпотентность синка покрыта только API-тестами"]},
-    {"id":"payroll-b7w","title":"Выплаты: записи, 5-статусный workflow, defer, guard","status":"partial","pct":60,"gaps":["страница «Выплаты» куратора рендерится с корректным empty-state и навигатором месяцев","записи не наполнить из UI: ручного создания записи нет, а синк таймшита (источник записей) недостижим (payroll-9f5)","следствие: 5-статусный workflow, defer/Reserve-панель, guard-эндпоинт не наблюдаемы вживую (API-эндпоинт <code>/payments</code> отвечает корректным summary-shape)"]},
-    {"id":"payroll-69n","title":"FD: payment splits + Свод выплат","status":"partial","pct":45,"gaps":["<b>БЛОКЕР:</b> «Свод выплат» (<code>/payments/summary</code>) рендерит <b>полностью пустой экран</b> — маршрут является child от <code>payments</code> без <code>&lt;Outlet/&gt;</code>, ФД-редирект приводит в никуда","бэкенд summary работает (curl: rows/groups/summary.statusSections) — но пользователь его не видит","splits FD R/W недостижимы в UI без записей и без рабочей страницы свода"]},
-    {"id":"payroll-jxv","title":"Параметры расчёта, валюты, CBR-крон","status":"partial","pct":50,"gaps":["<b>БЛОКЕР:</b> ФД не может сохранить рабочие дни — PATCH <code>/rates/{month}</code> уходит с <code>Content-Type: text/plain</code> (баг fetch-хелпера) → 422, значение не сохраняется; корректный curl-PATCH (json) проходит и сохраняет","следствие: <code>isRatesReady</code> никогда не станет true из UI → блокируются splits и синк таймшита","страница «Параметры» рендерится (work-days input, «Применить», «Добавить валюту», «Загрузить с ЦБ»); ленивый upsell ставок + suggestedWorkDays=20 из календаря работают","CBR-фетч offline — известное ограничение песочницы, не дефект"]},
-    {"id":"payroll-9kq","title":"Возмещения: машина статусов, charge_target","status":"partial","pct":60,"gaps":["форма «Создать возмещение» (куратор) полнофункциональна: категории-ENUM (Авиабилеты/Отель/Питание/Топливо/Оборудование/Представительские/Другое), валюты RUB/USD/EUR, валидация полей срабатывает","создание заявки требует существующего разработчика (валидация «String must contain…»), но создать разработчика из UI невозможно (см. payroll-eho)","FD approve/reject/return + обязательный charge_target не проверены вживую (нет заявок); машина статусов покрыта API-тестами"]},
-    {"id":"payroll-qh6","title":"Закрывающие документы (doc_tasks) + декларативный ЭДО","status":"partial","pct":55,"gaps":["страница «Закрывающие документы» работает у обеих ролей: куратор «Мои задачи», DocRole «Аудит по всем кураторам» (корректная граница ролей)","doc_tasks авто-создаются только после оплаты RUB-выплаты — недостижимо вживую (синк/выплаты заблокированы выше)","форминг документов и sign-EDO у DocRole не проверены за отсутствием задач; эндпоинты на месте"]},
-    {"id":"payroll-6qa","title":"Foundation: доменная схема (Drizzle, enum, индексы)","status":"implemented","pct":95,"gaps":["проверено транзитивно: сид-таблицы (52 валюты ЦБ, prod_calendar 2026) наполнены, домен-таблицы пусты как ожидалось; CRUD создаёт строки корректно"]},
-    {"id":"payroll-7sm","title":"Foundation: shared Zod-контракты + типы","status":"implemented","pct":90,"gaps":["сериализация performer (плоская форма orgForm/fullName/inn) сохраняет PII корректно (curl); контракт <code>work_days</code> snake_case подтверждён"]},
-    {"id":"payroll-879","title":"Foundation: API-shell + RBAC + participant-curator scoping","status":"implemented","pct":92,"gaps":["RBAC подтверждён: curator→/users 403, anon→/clients 401, общий модуль виден куратору (G-01)","мелочь: docrole GET /clients отвечает 200 (read-only доступ к чужому справочнику) — не в навигации, low-severity"]},
-    {"id":"payroll-ko7","title":"Foundation: сервис-конвенции (lock, guard, FOR UPDATE, money)","status":"implemented","pct":90,"gaps":["оптимистичная блокировка наблюдаема через If-Match/version в ставках; компаунд-гарды и FOR UPDATE покрыты API-тестами"]}
+    {
+      "id": "payroll-efy",
+      "title": "Auth: вход/редирект/rate-limit/инвайт/админ/восстановление",
+      "status": "implemented",
+      "pct": 92,
+      "gaps": [
+        "полный поток восстановления пароля (токен+reset) не прогнан в UI до конца — best-effort email вне песочницы",
+        "инвайт отправлен (диалог закрылся ок), приём по токену не доведён до создания юзера в этом прогоне"
+      ]
+    },
+    {
+      "id": "payroll-0tg",
+      "title": "Shell: сайдбар по ролям, violet-тема, ru-RU, колокольчик",
+      "status": "implemented",
+      "pct": 85,
+      "gaps": [
+        "публичный лендинг (<code>/</code>) до входа остался бойлерплейтом «Welcome / clean full-stack starter» с ссылкой /register — не заменён брендингом",
+        "экран 404 (<code>/timesheet</code>) — голый «Not Found» без шелла/стилей",
+        "справочник «Заказчики» (<code>/clients</code>) не вынесен в сайдбар куратора — страница есть, но недостижима из навигации"
+      ]
+    },
+    {
+      "id": "payroll-hzj",
+      "title": "FD дашборд + нотификации + email-политика",
+      "status": "implemented",
+      "pct": 88,
+      "gaps": [
+        "колокольчик при 0 нотификаций не раскрывает видимого поповера (нечего показать) — поведение при непустом списке не проверено вживую",
+        "email best-effort вне песочницы не верифицируется"
+      ]
+    },
+    {
+      "id": "payroll-eho",
+      "title": "Справочники: performers (PII+история), контракты, плательщики, разработчики",
+      "status": "partial",
+      "pct": 60,
+      "gaps": [
+        "<b>БЛОКЕР:</b> форма создания/редактирования исполнителя (<code>/performers/new</code>, <code>/performers/$id</code>) недостижима — <code>performers.tsx</code> не рендерит <code>&lt;Outlet/&gt;</code>, рендерится список вместо формы (бэкенд создаёт исполнителя с PII корректно — подтверждено curl)",
+        "у DocRole нет пункта «Разработчики» в сайдбаре, страницы разработчиков в UI нет (создание/поиск только через API, 201 + триграмма работают)",
+        "история ПДн (30-полей snapshot) не проверена в UI из-за недостижимой формы"
+      ]
+    },
+    {
+      "id": "payroll-v80",
+      "title": "Клиенты, проекты и команды (общий модуль)",
+      "status": "partial",
+      "pct": 55,
+      "gaps": [
+        "<b>БЛОКЕР:</b> деталь клиента (<code>/clients/$id</code>) недостижима — <code>clients.tsx</code> без <code>&lt;Outlet/&gt;</code> → тарифы ролей по клиенту не открыть",
+        "<b>БЛОКЕР:</b> карточка проекта (<code>/projects/$id</code>, 3-уровневый drill-down) недостижима — <code>projects.tsx</code> без <code>&lt;Outlet/&gt;</code>",
+        "в списке проектов колонка «Заказчик» рендерит статичный текст «Заказчик» вместо имени клиента (хардкод в <code>projects.tsx</code>)",
+        "создание клиента и проекта (диалоги) работают; команда участников/онбординг/заметки не проверены (живут в недостижимой карточке проекта)"
+      ]
+    },
+    {
+      "id": "payroll-n61",
+      "title": "Назначения + два резолвера эффективной ставки",
+      "status": "partial",
+      "pct": 55,
+      "gaps": [
+        "страница «Настройка» (<code>/assignments</code>) и диалог создания доступны и рендерятся",
+        "сквозное авто-создание при синке не проверено — синк недостижим из UI (см. payroll-9f5)",
+        "резолверы ставок покрыты только API-тестами, в UI не наблюдаемы без данных"
+      ]
+    },
+    {
+      "id": "payroll-9f5",
+      "title": "Сетка таймшита + syncToPayments",
+      "status": "missing",
+      "pct": 15,
+      "gaps": [
+        "<b>БЛОКЕР:</b> пункт меню «Таймшит» ведёт на <code>/timesheet</code> → <b>404 Not Found</b>; такого маршрута нет",
+        "<b>БЛОКЕР:</b> единственный маршрут сетки <code>/clients/$id/timesheet</code> недостижим (родитель <code>clients</code> без <code>&lt;Outlet/&gt;</code> рендерит список)",
+        "следовательно сетка часов, FT-кнопка, оверрайды и кнопка «→ В выплаты» (syncToPayments) недоступны пользователю; идемпотентность синка покрыта только API-тестами"
+      ]
+    },
+    {
+      "id": "payroll-b7w",
+      "title": "Выплаты: записи, 5-статусный workflow, defer, guard",
+      "status": "partial",
+      "pct": 60,
+      "gaps": [
+        "страница «Выплаты» куратора рендерится с корректным empty-state и навигатором месяцев",
+        "записи не наполнить из UI: ручного создания записи нет, а синк таймшита (источник записей) недостижим (payroll-9f5)",
+        "следствие: 5-статусный workflow, defer/Reserve-панель, guard-эндпоинт не наблюдаемы вживую (API-эндпоинт <code>/payments</code> отвечает корректным summary-shape)"
+      ]
+    },
+    {
+      "id": "payroll-69n",
+      "title": "FD: payment splits + Свод выплат",
+      "status": "partial",
+      "pct": 45,
+      "gaps": [
+        "<b>БЛОКЕР:</b> «Свод выплат» (<code>/payments/summary</code>) рендерит <b>полностью пустой экран</b> — маршрут является child от <code>payments</code> без <code>&lt;Outlet/&gt;</code>, ФД-редирект приводит в никуда",
+        "бэкенд summary работает (curl: rows/groups/summary.statusSections) — но пользователь его не видит",
+        "splits FD R/W недостижимы в UI без записей и без рабочей страницы свода"
+      ]
+    },
+    {
+      "id": "payroll-jxv",
+      "title": "Параметры расчёта, валюты, CBR-крон",
+      "status": "partial",
+      "pct": 50,
+      "gaps": [
+        "<b>БЛОКЕР:</b> ФД не может сохранить рабочие дни — PATCH <code>/rates/{month}</code> уходит с <code>Content-Type: text/plain</code> (баг fetch-хелпера) → 422, значение не сохраняется; корректный curl-PATCH (json) проходит и сохраняет",
+        "следствие: <code>isRatesReady</code> никогда не станет true из UI → блокируются splits и синк таймшита",
+        "страница «Параметры» рендерится (work-days input, «Применить», «Добавить валюту», «Загрузить с ЦБ»); ленивый upsell ставок + suggestedWorkDays=20 из календаря работают",
+        "CBR-фетч offline — известное ограничение песочницы, не дефект"
+      ]
+    },
+    {
+      "id": "payroll-9kq",
+      "title": "Возмещения: машина статусов, charge_target",
+      "status": "partial",
+      "pct": 60,
+      "gaps": [
+        "форма «Создать возмещение» (куратор) полнофункциональна: категории-ENUM (Авиабилеты/Отель/Питание/Топливо/Оборудование/Представительские/Другое), валюты RUB/USD/EUR, валидация полей срабатывает",
+        "создание заявки требует существующего разработчика (валидация «String must contain…»), но создать разработчика из UI невозможно (см. payroll-eho)",
+        "FD approve/reject/return + обязательный charge_target не проверены вживую (нет заявок); машина статусов покрыта API-тестами"
+      ]
+    },
+    {
+      "id": "payroll-qh6",
+      "title": "Закрывающие документы (doc_tasks) + декларативный ЭДО",
+      "status": "partial",
+      "pct": 55,
+      "gaps": [
+        "страница «Закрывающие документы» работает у обеих ролей: куратор «Мои задачи», DocRole «Аудит по всем кураторам» (корректная граница ролей)",
+        "doc_tasks авто-создаются только после оплаты RUB-выплаты — недостижимо вживую (синк/выплаты заблокированы выше)",
+        "форминг документов и sign-EDO у DocRole не проверены за отсутствием задач; эндпоинты на месте"
+      ]
+    },
+    {
+      "id": "payroll-6qa",
+      "title": "Foundation: доменная схема (Drizzle, enum, индексы)",
+      "status": "implemented",
+      "pct": 95,
+      "gaps": [
+        "проверено транзитивно: сид-таблицы (52 валюты ЦБ, prod_calendar 2026) наполнены, домен-таблицы пусты как ожидалось; CRUD создаёт строки корректно"
+      ]
+    },
+    {
+      "id": "payroll-7sm",
+      "title": "Foundation: shared Zod-контракты + типы",
+      "status": "implemented",
+      "pct": 90,
+      "gaps": [
+        "сериализация performer (плоская форма orgForm/fullName/inn) сохраняет PII корректно (curl); контракт <code>work_days</code> snake_case подтверждён"
+      ]
+    },
+    {
+      "id": "payroll-879",
+      "title": "Foundation: API-shell + RBAC + participant-curator scoping",
+      "status": "implemented",
+      "pct": 92,
+      "gaps": [
+        "RBAC подтверждён: curator→/users 403, anon→/clients 401, общий модуль виден куратору (G-01)",
+        "мелочь: docrole GET /clients отвечает 200 (read-only доступ к чужому справочнику) — не в навигации, low-severity"
+      ]
+    },
+    {
+      "id": "payroll-ko7",
+      "title": "Foundation: сервис-конвенции (lock, guard, FOR UPDATE, money)",
+      "status": "implemented",
+      "pct": 90,
+      "gaps": [
+        "оптимистичная блокировка наблюдаема через If-Match/version в ставках; компаунд-гарды и FOR UPDATE покрыты API-тестами"
+      ]
+    }
   ],
   "arch": [
-    {"id":"UX-1","title":"Навигация / роутинг","status":"missing","fact":"родительские list-маршруты (clients/projects/performers) и payments не рендерят <code>&lt;Outlet/&gt;</code> → все child-маршруты (детали, формы, свод, таймшит) недостижимы; пункт «Таймшит» ведёт на несуществующий <code>/timesheet</code> (404)"},
-    {"id":"UX-2","title":"Аутентификация / сессия","status":"implemented","fact":"вход всех 3 ролей, ролевые редиректы (curator→/payments, fd→/dashboard, docrole→/doc-tasks), выход, 401 для anon, rate-limit 11-й→429 + Retry-After — всё корректно"},
-    {"id":"UX-3","title":"Обработка ошибок / контракт клиент↔сервер","status":"missing","fact":"fetch-хелпер <code>api.ts</code> теряет <code>content-type</code> при кастомных заголовках → PATCH уходит text/plain → 422; ФД не может настроить расчётные параметры"},
-    {"id":"UX-4","title":"Пустые состояния","status":"implemented","fact":"везде осмысленные empty-state с подсказками («Записи создаются из назначений…», «Задачи появятся после оплаты RUB…») — приятно и информативно"},
-    {"id":"UX-5","title":"Чистота консоли","status":"partial","fact":"в норме консоль чистая; на странице «Параметры» — повторные 422 от PATCH /rates (следствие UX-3)"},
-    {"id":"UX-6","title":"Брендинг / тема","status":"partial","fact":"violet-тема подтверждена (<code>--primary: oklch(0.541 0.281 293)</code>, hue 293), light/dark/system переключаются; но публичный лендинг остался бойлерплейтом"}
+    {
+      "id": "UX-1",
+      "title": "Навигация / роутинг",
+      "status": "missing",
+      "fact": "родительские list-маршруты (clients/projects/performers) и payments не рендерят <code>&lt;Outlet/&gt;</code> → все child-маршруты (детали, формы, свод, таймшит) недостижимы; пункт «Таймшит» ведёт на несуществующий <code>/timesheet</code> (404)"
+    },
+    {
+      "id": "UX-2",
+      "title": "Аутентификация / сессия",
+      "status": "implemented",
+      "fact": "вход всех 3 ролей, ролевые редиректы (curator→/payments, fd→/dashboard, docrole→/doc-tasks), выход, 401 для anon, rate-limit 11-й→429 + Retry-After — всё корректно"
+    },
+    {
+      "id": "UX-3",
+      "title": "Обработка ошибок / контракт клиент↔сервер",
+      "status": "missing",
+      "fact": "fetch-хелпер <code>api.ts</code> теряет <code>content-type</code> при кастомных заголовках → PATCH уходит text/plain → 422; ФД не может настроить расчётные параметры"
+    },
+    {
+      "id": "UX-4",
+      "title": "Пустые состояния",
+      "status": "implemented",
+      "fact": "везде осмысленные empty-state с подсказками («Записи создаются из назначений…», «Задачи появятся после оплаты RUB…») — приятно и информативно"
+    },
+    {
+      "id": "UX-5",
+      "title": "Чистота консоли",
+      "status": "partial",
+      "fact": "в норме консоль чистая; на странице «Параметры» — повторные 422 от PATCH /rates (следствие UX-3)"
+    },
+    {
+      "id": "UX-6",
+      "title": "Брендинг / тема",
+      "status": "partial",
+      "fact": "violet-тема подтверждена (<code>--primary: oklch(0.541 0.281 293)</code>, hue 293), light/dark/system переключаются; но публичный лендинг остался бойлерплейтом"
+    }
   ],
   "entities_present_title": "✓ Рабочие сценарии (сквозь UI)",
   "entities_present": [
@@ -65,53 +256,209 @@
     "Справочник «Разработчики» — нет пункта в навигации DocRole"
   ],
   "bugs": [
-    {"n":1,"defect_html":"<b>fetch-хелпер затирает <code>content-type</code>.</b> В <code>apps/web/src/lib/api.ts</code>: <code class=\"mono\">fetch(url, { headers: {'content-type':'application/json', ...init.headers}, ...init })</code> — спред <code>...init</code> стоит <b>после</b> ключа <code>headers</code> и целиком перезаписывает уже смерженные заголовки своим <code>init.headers</code>. Любой запрос с кастомным заголовком (например <code>If-Match</code> в ставках) теряет <code>content-type</code> → браузер шлёт <code>text/plain;charset=UTF-8</code>.","effect_html":"<b>ФД не может сохранить рабочие дни/курсы:</b> PATCH <code>/rates/{month}</code> с телом <code>{\"work_days\":20}</code> приходит как text/plain → <code>zValidator('json')</code> видит пустое тело → <b>422</b> (<code>work_days: expected number, received undefined</code>). <code>isRatesReady</code> остаётся false навсегда → блокируются splits и синк таймшита. Корректный curl (json) проходит и сохраняет — баг чисто клиентский.","gate_html":"<b>code-reviewer (implement) → pass</b> для <code>payroll-jxv</code>: статический ревью диффа не выполняет реальный fetch и не видит, что заголовок затирается в рантайме. Юнит-тесты API дёргают эндпоинт напрямую (с верным content-type), минуя веб-хелпер. <b>e2e/UI-гейта в стадии не было</b> — некому было словить 422 в браузере."},
-    {"n":2,"defect_html":"<b>Родительские list-маршруты не рендерят <code>&lt;Outlet/&gt;</code>.</b> <code>clients.tsx</code>, <code>projects.tsx</code>, <code>performers.tsx</code> зарегистрированы как родители для <code>$id</code>/<code>new</code>-детей (см. <code>routeTree.gen.ts</code>: <code>getParentRoute: () =&gt; …ClientsRoute</code>), но сами рендерят список без <code>&lt;Outlet/&gt;</code>.","effect_html":"Навигация на <code>/clients/$id</code> (тарифы ролей), <code>/projects/$id</code> (карточка/drill-down), <code>/performers/new</code> и <code>/performers/$id</code> (форма исполнителя), а также <code>/clients/$id/timesheet</code> (сетка таймшита) <b>рендерит родительский список</b>, а не дочернюю страницу. Целые фичи payroll-eho/v80/9f5 недостижимы из UI.","gate_html":"<b>code-reviewer → pass</b> для <code>payroll-v80</code>, <code>payroll-eho</code>: ревью диффа видит, что файлы-страницы существуют и насыщены (638 строк у <code>clients.$clientId.tsx</code>), но не проверяет, что родитель отрисует <code>&lt;Outlet/&gt;</code>. Это поведенческий дефект композиции маршрутов — ловится только живой навигацией."},
-    {"n":3,"defect_html":"<b>Пункт меню «Таймшит» → 404.</b> Сайдбар куратора ссылается на <code>/timesheet</code>, но единственный зарегистрированный маршрут таймшита — <code>/clients/$id/timesheet</code>. Маршрута <code>/timesheet</code> не существует.","effect_html":"Клик по основному пункту навигации даёт голый экран <b>«Not Found»</b> (без шелла). Сетка часов и кнопка «→ В выплаты» (syncToPayments, payroll-9f5) недоступны.","gate_html":"<b>code-reviewer → pass</b>: комментарий в <code>app-sidebar.tsx</code> прямо говорит «<code>/timesheet</code> is a later epic's route» — т.е. ссылка заведена авансом и осталась битой. Юнит-тест сайдбара проверял лишь наличие текста «Таймшит», не валидность href."},
-    {"n":4,"defect_html":"<b>«Свод выплат» ФД рендерит пустой экран.</b> <code>/payments/summary</code> — child от <code>payments</code> (без <code>&lt;Outlet/&gt;</code>); вдобавок <code>payments.tsx</code> в <code>beforeLoad</code> редиректит ФД на <code>/payments/summary</code>. Итог: ни список, ни свод не отрисовываются.","effect_html":"Один из 5 пунктов меню ФД и ключевой дилеверабл payroll-69n (F-20: диапазон, фильтры, group-by-dev, payout-текст) — <b>полностью белый экран</b>. Бэкенд summary при этом работает (curl: rows/groups/summary.statusSections).","gate_html":"<b>code-reviewer → pass</b> для <code>payroll-69n</code>: статический ревью не запускает ФД-сессию и не видит, что редирект приводит в безвыходный родитель без Outlet."},
-    {"n":5,"defect_html":"<b>Колонка «Заказчик» в списке проектов — хардкод.</b> В <code>projects.tsx</code> ячейка клиента рендерит литеральный текст <code>«Заказчик»</code> внутри <code>&lt;Link&gt;</code>, а не имя клиента из данных.","effect_html":"Каждый проект в таблице показывает слово «Заказчик» вместо реального имени клиента (напр. «Acme Corp») — пользователь не отличает проекты по клиенту.","gate_html":"<b>code-reviewer → pass</b>: подмена выглядит как валидная JSX-ссылка; без данных в тесте и без визуальной проверки отрисовки хардкод не отличить от заглушки."},
-    {"n":6,"defect_html":"<b>Публичный лендинг остался бойлерплейтом.</b> Корневой <code>/</code> до входа показывает «Welcome — A clean full-stack starter — React, Hono, Drizzle and Better Auth» с кнопками Get&nbsp;Started/register.","effect_html":"Первое впечатление продукта — шаблон-стартер, а не Payroll Inc; присутствует ссылка на саморегистрацию (<code>/register</code>), хотя продукт invite-only (FD-only invite, payroll-efy).","gate_html":"<b>code-reviewer → pass</b> для <code>payroll-0tg</code>: брендинг проверялся внутри authenticated-шелла (где он сделан хорошо), публичный лендинг в критерии эпика не попал."}
+    {
+      "n": 1,
+      "defect_html": "<b>fetch-хелпер затирает <code>content-type</code>.</b> В <code>apps/web/src/lib/api.ts</code>: <code class=\"mono\">fetch(url, { headers: {'content-type':'application/json', ...init.headers}, ...init })</code> — спред <code>...init</code> стоит <b>после</b> ключа <code>headers</code> и целиком перезаписывает уже смерженные заголовки своим <code>init.headers</code>. Любой запрос с кастомным заголовком (например <code>If-Match</code> в ставках) теряет <code>content-type</code> → браузер шлёт <code>text/plain;charset=UTF-8</code>.",
+      "effect_html": "<b>ФД не может сохранить рабочие дни/курсы:</b> PATCH <code>/rates/{month}</code> с телом <code>{\"work_days\":20}</code> приходит как text/plain → <code>zValidator('json')</code> видит пустое тело → <b>422</b> (<code>work_days: expected number, received undefined</code>). <code>isRatesReady</code> остаётся false навсегда → блокируются splits и синк таймшита. Корректный curl (json) проходит и сохраняет — баг чисто клиентский.",
+      "gate_html": "<b>code-reviewer (implement) → pass</b> для <code>payroll-jxv</code>: статический ревью диффа не выполняет реальный fetch и не видит, что заголовок затирается в рантайме. Юнит-тесты API дёргают эндпоинт напрямую (с верным content-type), минуя веб-хелпер. <b>e2e/UI-гейта в стадии не было</b> — некому было словить 422 в браузере."
+    },
+    {
+      "n": 2,
+      "defect_html": "<b>Родительские list-маршруты не рендерят <code>&lt;Outlet/&gt;</code>.</b> <code>clients.tsx</code>, <code>projects.tsx</code>, <code>performers.tsx</code> зарегистрированы как родители для <code>$id</code>/<code>new</code>-детей (см. <code>routeTree.gen.ts</code>: <code>getParentRoute: () =&gt; …ClientsRoute</code>), но сами рендерят список без <code>&lt;Outlet/&gt;</code>.",
+      "effect_html": "Навигация на <code>/clients/$id</code> (тарифы ролей), <code>/projects/$id</code> (карточка/drill-down), <code>/performers/new</code> и <code>/performers/$id</code> (форма исполнителя), а также <code>/clients/$id/timesheet</code> (сетка таймшита) <b>рендерит родительский список</b>, а не дочернюю страницу. Целые фичи payroll-eho/v80/9f5 недостижимы из UI.",
+      "gate_html": "<b>code-reviewer → pass</b> для <code>payroll-v80</code>, <code>payroll-eho</code>: ревью диффа видит, что файлы-страницы существуют и насыщены (638 строк у <code>clients.$clientId.tsx</code>), но не проверяет, что родитель отрисует <code>&lt;Outlet/&gt;</code>. Это поведенческий дефект композиции маршрутов — ловится только живой навигацией."
+    },
+    {
+      "n": 3,
+      "defect_html": "<b>Пункт меню «Таймшит» → 404.</b> Сайдбар куратора ссылается на <code>/timesheet</code>, но единственный зарегистрированный маршрут таймшита — <code>/clients/$id/timesheet</code>. Маршрута <code>/timesheet</code> не существует.",
+      "effect_html": "Клик по основному пункту навигации даёт голый экран <b>«Not Found»</b> (без шелла). Сетка часов и кнопка «→ В выплаты» (syncToPayments, payroll-9f5) недоступны.",
+      "gate_html": "<b>code-reviewer → pass</b>: комментарий в <code>app-sidebar.tsx</code> прямо говорит «<code>/timesheet</code> is a later epic's route» — т.е. ссылка заведена авансом и осталась битой. Юнит-тест сайдбара проверял лишь наличие текста «Таймшит», не валидность href."
+    },
+    {
+      "n": 4,
+      "defect_html": "<b>«Свод выплат» ФД рендерит пустой экран.</b> <code>/payments/summary</code> — child от <code>payments</code> (без <code>&lt;Outlet/&gt;</code>); вдобавок <code>payments.tsx</code> в <code>beforeLoad</code> редиректит ФД на <code>/payments/summary</code>. Итог: ни список, ни свод не отрисовываются.",
+      "effect_html": "Один из 5 пунктов меню ФД и ключевой дилеверабл payroll-69n (F-20: диапазон, фильтры, group-by-dev, payout-текст) — <b>полностью белый экран</b>. Бэкенд summary при этом работает (curl: rows/groups/summary.statusSections).",
+      "gate_html": "<b>code-reviewer → pass</b> для <code>payroll-69n</code>: статический ревью не запускает ФД-сессию и не видит, что редирект приводит в безвыходный родитель без Outlet."
+    },
+    {
+      "n": 5,
+      "defect_html": "<b>Колонка «Заказчик» в списке проектов — хардкод.</b> В <code>projects.tsx</code> ячейка клиента рендерит литеральный текст <code>«Заказчик»</code> внутри <code>&lt;Link&gt;</code>, а не имя клиента из данных.",
+      "effect_html": "Каждый проект в таблице показывает слово «Заказчик» вместо реального имени клиента (напр. «Acme Corp») — пользователь не отличает проекты по клиенту.",
+      "gate_html": "<b>code-reviewer → pass</b>: подмена выглядит как валидная JSX-ссылка; без данных в тесте и без визуальной проверки отрисовки хардкод не отличить от заглушки."
+    },
+    {
+      "n": 6,
+      "defect_html": "<b>Публичный лендинг остался бойлерплейтом.</b> Корневой <code>/</code> до входа показывает «Welcome — A clean full-stack starter — React, Hono, Drizzle and Better Auth» с кнопками Get&nbsp;Started/register.",
+      "effect_html": "Первое впечатление продукта — шаблон-стартер, а не Payroll Inc; присутствует ссылка на саморегистрацию (<code>/register</code>), хотя продукт invite-only (FD-only invite, payroll-efy).",
+      "gate_html": "<b>code-reviewer → pass</b> для <code>payroll-0tg</code>: брендинг проверялся внутри authenticated-шелла (где он сделан хорошо), публичный лендинг в критерии эпика не попал."
+    }
   ],
   "bug_callouts": [
-    {"class":"","html":"<b>Общий корень трёх блокеров — отсутствие живого UI-гейта.</b> По <code>trace.jsonl</code> стадия implement завершилась «DEVELOPMENT COMPLETE: 16 эпиков / 53 стори; api 866 + web 82 + db 94 tests green». Все 866 API-тестов дёргают эндпоинты <b>напрямую</b> — с правильным <code>content-type</code>, минуя веб-fetch-хелпер; компонентные web-тесты не монтируют реальное дерево маршрутов с вложенными <code>&lt;Outlet/&gt;</code>. Поэтому баг content-type (№1), отсутствие Outlet (№2), битый href (№3) и пустой свод (№4) <b>структурно невидимы</b> для пройденных гейтов — их ловит только браузер под живой сессией."},
-    {"class":"warn","html":"<b>Бэкенд сильнее фронтенда.</b> Все «partial/missing» оценки ниже вызваны фронтом: curl-пробы подтверждают, что создание исполнителя с PII, ленивый upsell ставок, summary-выплат, RBAC и rate-limit на сервере <b>работают корректно</b>. Это хорошая новость для починки: правки сосредоточены в <code>apps/web</code> (fetch-хелпер + композиция маршрутов + 2 ссылки), доменная логика трогать не нужно."}
+    {
+      "class": "",
+      "html": "<b>Общий корень трёх блокеров — отсутствие живого UI-гейта.</b> По <code>trace.jsonl</code> стадия implement завершилась «DEVELOPMENT COMPLETE: 16 эпиков / 53 стори; api 866 + web 82 + db 94 tests green». Все 866 API-тестов дёргают эндпоинты <b>напрямую</b> — с правильным <code>content-type</code>, минуя веб-fetch-хелпер; компонентные web-тесты не монтируют реальное дерево маршрутов с вложенными <code>&lt;Outlet/&gt;</code>. Поэтому баг content-type (№1), отсутствие Outlet (№2), битый href (№3) и пустой свод (№4) <b>структурно невидимы</b> для пройденных гейтов — их ловит только браузер под живой сессией."
+    },
+    {
+      "class": "warn",
+      "html": "<b>Бэкенд сильнее фронтенда.</b> Все «partial/missing» оценки ниже вызваны фронтом: curl-пробы подтверждают, что создание исполнителя с PII, ленивый upsell ставок, summary-выплат, RBAC и rate-limit на сервере <b>работают корректно</b>. Это хорошая новость для починки: правки сосредоточены в <code>apps/web</code> (fetch-хелпер + композиция маршрутов + 2 ссылки), доменная логика трогать не нужно."
+    }
   ],
   "gate_rows": [
-    {"gate":"code-reviewer (implement)","verdict":"pass","verdict_class":"t-ok","note":"Статический ревью диффа по каждому эпику (напр. payroll-jxv, v80, eho, 69n — все pass, C0/H0). Не выполняет рантайм-fetch и не монтирует дерево маршрутов → content-type/Outlet/href-дефекты по природе не ловит."},
-    {"gate":"test-runner (API/unit)","verdict":"pass","verdict_class":"t-ok","note":"866 API + 82 web + 94 db тестов зелёные. API-тесты бьют эндпоинты напрямую с верным content-type → клиентский баг fetch-хелпера обойдён; вложенные Outlet не покрыты."},
-    {"gate":"coverage-checker","verdict":"pass","verdict_class":"t-ok","note":"Покрытие кода соблюдено постори. Покрытие ≠ достижимость экрана: код страницы-детали покрыт юнитами, но в проде не рендерится."},
-    {"gate":"e2e / UI (живой браузер)","verdict":"отсутствовал","verdict_class":"t-miss","note":"В стадии implement (по trace.jsonl) гейта с реальным браузером под сид-сессией не было. Именно он поймал бы все 4 поведенческих блокера."}
+    {
+      "gate": "code-reviewer (implement)",
+      "verdict": "pass",
+      "verdict_class": "t-ok",
+      "note": "Статический ревью диффа по каждому эпику (напр. payroll-jxv, v80, eho, 69n — все pass, C0/H0). Не выполняет рантайм-fetch и не монтирует дерево маршрутов → content-type/Outlet/href-дефекты по природе не ловит."
+    },
+    {
+      "gate": "test-runner (API/unit)",
+      "verdict": "pass",
+      "verdict_class": "t-ok",
+      "note": "866 API + 82 web + 94 db тестов зелёные. API-тесты бьют эндпоинты напрямую с верным content-type → клиентский баг fetch-хелпера обойдён; вложенные Outlet не покрыты."
+    },
+    {
+      "gate": "coverage-checker",
+      "verdict": "pass",
+      "verdict_class": "t-ok",
+      "note": "Покрытие кода соблюдено постори. Покрытие ≠ достижимость экрана: код страницы-детали покрыт юнитами, но в проде не рендерится."
+    },
+    {
+      "gate": "e2e / UI (живой браузер)",
+      "verdict": "отсутствовал",
+      "verdict_class": "t-miss",
+      "note": "В стадии implement (по trace.jsonl) гейта с реальным браузером под сид-сессией не было. Именно он поймал бы все 4 поведенческих блокера."
+    }
   ],
   "gate_conclusion_html": "<b>Главный вывод по пайплайну.</b> Стадия реализации опиралась исключительно на статический ревью + прямые API/юнит-тесты. Отсутствовал гейт «живой пользователь в браузере под сид-сессией», а именно там живут все блокирующие дефекты (content-type, маршруты без Outlet, мёртвый href, пустой свод). Рекомендация — добавить smoke-проход Playwright по каждому пункту меню каждой роли (ожидать рендер шелла + непустой <code>main</code>, нулевые 4xx в консоли) как обязательный гейт перед DEVELOPMENT COMPLETE.",
   "timeline_note": "Догфуд-раунд 1, 2026-06-02. Прогон: Playwright (Chromium) под живыми сид-сессиями curator/fd/docrole + curl-пробы API. Приложение уже поднято (web :5173 → api :3000).",
   "timeline": [
-    {"time":"12:47","dot":"ok","html":"<b>Старт.</b> <span class=\"mut\">API health 200, web 200. Загружены 16 эпиков Beads (Scope + Test criteria).</span>"},
-    {"time":"12:49","dot":"ok","html":"<b>Вход куратором.</b> <span class=\"mut\">Логин-форма ru-RU; редирект на <code>/payments?month=2026-06</code>. Шелл, сайдбар по ролям, empty-state — корректно.</span>"},
-    {"time":"12:51","dot":"miss","html":"<b>Проекты/Клиенты.</b> <span class=\"mut\">Создание клиента «Acme Corp» и проекта «Платформа» — ок. Но деталь клиента/проекта рендерит список (нет Outlet); колонка «Заказчик» — хардкод.</span>"},
-    {"time":"12:56","dot":"ok","html":"<b>Настройка/Возмещения/Документы.</b> <span class=\"mut\">Страницы рендерятся; реимбурс-форма с ENUM-категориями и валидацией; doc-tasks empty-state.</span>"},
-    {"time":"12:58","dot":"miss","html":"<b>«Таймшит» → 404.</b> <span class=\"mut\">Пункт меню ведёт на несуществующий <code>/timesheet</code>; client-scoped сетка тоже недостижима (нет Outlet).</span>"},
-    {"time":"13:00","dot":"miss","html":"<b>Вход DocRole.</b> <span class=\"mut\">Справочники: плательщики (создание ок), но форма исполнителя <code>/performers/new</code> рендерит список; разработчиков нет в навигации.</span>"},
-    {"time":"13:03","dot":"ok","html":"<b>Вход ФД.</b> <span class=\"mut\">Редирект на <code>/dashboard</code>: 3 KPI-карточки (валюты/статусы/ЭДО). Сайдбар ФД корректный.</span>"},
-    {"time":"13:04","dot":"miss","html":"<b>«Параметры» PATCH 422.</b> <span class=\"mut\">Сохранение рабочих дней даёт 422: тело уходит как text/plain (баг fetch-хелпера). Значение не сохраняется.</span>"},
-    {"time":"13:08","dot":"miss","html":"<b>«Свод выплат» пустой.</b> <span class=\"mut\">/payments/summary рендерит белый экран (child без Outlet + ФД-редирект). Бэкенд summary при этом отвечает корректно.</span>"},
-    {"time":"13:09","dot":"ok","html":"<b>Админ-пользователи + инвайт + тема.</b> <span class=\"mut\">Список юзеров, смена роли inline, self-guard, диалог инвайта (7 дней). Violet-тема, light/dark/system.</span>"},
-    {"time":"13:11","dot":"ok","html":"<b>API-пробы foundation.</b> <span class=\"mut\">rate-limit 11-й→429+Retry-After; RBAC 403/401; PII performer сохраняется (плоская форма); ленивый upsell ставок.</span>"}
+    {
+      "time": "12:47",
+      "dot": "ok",
+      "html": "<b>Старт.</b> <span class=\"mut\">API health 200, web 200. Загружены 16 эпиков Beads (Scope + Test criteria).</span>"
+    },
+    {
+      "time": "12:49",
+      "dot": "ok",
+      "html": "<b>Вход куратором.</b> <span class=\"mut\">Логин-форма ru-RU; редирект на <code>/payments?month=2026-06</code>. Шелл, сайдбар по ролям, empty-state — корректно.</span>"
+    },
+    {
+      "time": "12:51",
+      "dot": "miss",
+      "html": "<b>Проекты/Клиенты.</b> <span class=\"mut\">Создание клиента «Acme Corp» и проекта «Платформа» — ок. Но деталь клиента/проекта рендерит список (нет Outlet); колонка «Заказчик» — хардкод.</span>"
+    },
+    {
+      "time": "12:56",
+      "dot": "ok",
+      "html": "<b>Настройка/Возмещения/Документы.</b> <span class=\"mut\">Страницы рендерятся; реимбурс-форма с ENUM-категориями и валидацией; doc-tasks empty-state.</span>"
+    },
+    {
+      "time": "12:58",
+      "dot": "miss",
+      "html": "<b>«Таймшит» → 404.</b> <span class=\"mut\">Пункт меню ведёт на несуществующий <code>/timesheet</code>; client-scoped сетка тоже недостижима (нет Outlet).</span>"
+    },
+    {
+      "time": "13:00",
+      "dot": "miss",
+      "html": "<b>Вход DocRole.</b> <span class=\"mut\">Справочники: плательщики (создание ок), но форма исполнителя <code>/performers/new</code> рендерит список; разработчиков нет в навигации.</span>"
+    },
+    {
+      "time": "13:03",
+      "dot": "ok",
+      "html": "<b>Вход ФД.</b> <span class=\"mut\">Редирект на <code>/dashboard</code>: 3 KPI-карточки (валюты/статусы/ЭДО). Сайдбар ФД корректный.</span>"
+    },
+    {
+      "time": "13:04",
+      "dot": "miss",
+      "html": "<b>«Параметры» PATCH 422.</b> <span class=\"mut\">Сохранение рабочих дней даёт 422: тело уходит как text/plain (баг fetch-хелпера). Значение не сохраняется.</span>"
+    },
+    {
+      "time": "13:08",
+      "dot": "miss",
+      "html": "<b>«Свод выплат» пустой.</b> <span class=\"mut\">/payments/summary рендерит белый экран (child без Outlet + ФД-редирект). Бэкенд summary при этом отвечает корректно.</span>"
+    },
+    {
+      "time": "13:09",
+      "dot": "ok",
+      "html": "<b>Админ-пользователи + инвайт + тема.</b> <span class=\"mut\">Список юзеров, смена роли inline, self-guard, диалог инвайта (7 дней). Violet-тема, light/dark/system.</span>"
+    },
+    {
+      "time": "13:11",
+      "dot": "ok",
+      "html": "<b>API-пробы foundation.</b> <span class=\"mut\">rate-limit 11-й→429+Retry-After; RBAC 403/401; PII performer сохраняется (плоская форма); ленивый upsell ставок.</span>"
+    }
   ],
   "screens": [
-    {"file":"report-01-login.png","alt":"login","cap":"Экран входа — полностью ru-RU («С возвращением»), ссылка восстановления пароля, кнопки SSO. Вход всех 3 ролей подтверждён (payroll-efy)."},
-    {"file":"report-02-curator-payments-empty.png","alt":"payments","cap":"Куратор → «Выплаты»: шелл с violet-логотипом, сайдбар по ролям, навигатор месяцев, осмысленный empty-state (payroll-b7w / payroll-0tg)."},
-    {"file":"report-03-clients-created.png","alt":"clients","cap":"«Заказчики»: клиент «Acme Corp» создан и виден в таблице. Страница не вынесена в сайдбар; ссылка на деталь ведёт в список (нет Outlet, payroll-v80)."},
-    {"file":"report-04-projects-list.png","alt":"projects","cap":"«Проекты»: проект «Платформа» создан, но колонка «Заказчик» показывает хардкод-текст «Заказчик» вместо имени клиента (дефект №5)."},
-    {"file":"report-05-assignments-empty.png","alt":"assignments","cap":"«Настройка» (назначения): таблица и диалог создания доступны; авто-создание при синке недостижимо из UI (payroll-n61)."},
-    {"file":"report-06-timesheet-404.png","alt":"timesheet-404","cap":"Клик по пункту меню «Таймшит» (<code>/timesheet</code>) → голый «Not Found». Маршрут не существует; сетка таймшита недостижима (дефект №3, payroll-9f5)."},
-    {"file":"report-07-docrole-performers.png","alt":"performers","cap":"DocRole → «Исполнители»: список, поиск по ФИО, колонка ЭДО, кнопка «Добавить исполнителя». Сама форма создания (<code>/performers/new</code>) недостижима (дефект №2, payroll-eho)."},
-    {"file":"report-08-contractor-created.png","alt":"contractor","cap":"«Плательщики»: «ООО Ромашка / РФ / ООО» создан через диалог — единственный полностью рабочий сквозной CRUD справочников (payroll-eho)."},
-    {"file":"report-09-docrole-doctasks.png","alt":"doctasks","cap":"DocRole → «Закрывающие документы»: режим «Аудит по всем кураторам» (корректная граница ролей vs кураторский «Мои задачи», payroll-qh6)."},
-    {"file":"report-10-fd-dashboard.png","alt":"dashboard","cap":"ФД → «Дашборд»: три карточки — по валютам, по 5 статусам выплат, ЭДО-нотификации. Полное соответствие payroll-hzj."},
-    {"file":"report-11-fd-rates.png","alt":"rates","cap":"ФД → «Параметры расчёта»: work-days input, «Применить» (предложено 20 из календаря), «Добавить валюту», «Загрузить с ЦБ». Сохранение рабочих дней падает в 422 (дефект №1, payroll-jxv)."},
-    {"file":"report-12-fd-summary-blank.png","alt":"summary-blank","cap":"ФД → «Свод выплат» (<code>/payments/summary</code>): полностью пустой экран — child-маршрут без Outlet + ФД-редирект (дефект №4, payroll-69n)."},
-    {"file":"report-13-fd-users-admin.png","alt":"users","cap":"ФД → «Пользователи»: список 3 ролей, inline-смена роли, self-row disabled (guard), кнопка инвайта. Полное соответствие payroll-efy (F-03)."},
-    {"file":"report-14-dark-theme-violet.png","alt":"dark-theme","cap":"Тёмная тема: violet-primary (<code>oklch(0.541 0.281 293)</code>, hue&nbsp;293) согласован, light/dark/system переключаются (payroll-0tg)."}
+    {
+      "file": "report-01-login.png",
+      "alt": "login",
+      "cap": "Экран входа — полностью ru-RU («С возвращением»), ссылка восстановления пароля, кнопки SSO. Вход всех 3 ролей подтверждён (payroll-efy)."
+    },
+    {
+      "file": "report-02-curator-payments-empty.png",
+      "alt": "payments",
+      "cap": "Куратор → «Выплаты»: шелл с violet-логотипом, сайдбар по ролям, навигатор месяцев, осмысленный empty-state (payroll-b7w / payroll-0tg)."
+    },
+    {
+      "file": "report-03-clients-created.png",
+      "alt": "clients",
+      "cap": "«Заказчики»: клиент «Acme Corp» создан и виден в таблице. Страница не вынесена в сайдбар; ссылка на деталь ведёт в список (нет Outlet, payroll-v80)."
+    },
+    {
+      "file": "report-04-projects-list.png",
+      "alt": "projects",
+      "cap": "«Проекты»: проект «Платформа» создан, но колонка «Заказчик» показывает хардкод-текст «Заказчик» вместо имени клиента (дефект №5)."
+    },
+    {
+      "file": "report-05-assignments-empty.png",
+      "alt": "assignments",
+      "cap": "«Настройка» (назначения): таблица и диалог создания доступны; авто-создание при синке недостижимо из UI (payroll-n61)."
+    },
+    {
+      "file": "report-06-timesheet-404.png",
+      "alt": "timesheet-404",
+      "cap": "Клик по пункту меню «Таймшит» (<code>/timesheet</code>) → голый «Not Found». Маршрут не существует; сетка таймшита недостижима (дефект №3, payroll-9f5)."
+    },
+    {
+      "file": "report-07-docrole-performers.png",
+      "alt": "performers",
+      "cap": "DocRole → «Исполнители»: список, поиск по ФИО, колонка ЭДО, кнопка «Добавить исполнителя». Сама форма создания (<code>/performers/new</code>) недостижима (дефект №2, payroll-eho)."
+    },
+    {
+      "file": "report-08-contractor-created.png",
+      "alt": "contractor",
+      "cap": "«Плательщики»: «ООО Ромашка / РФ / ООО» создан через диалог — единственный полностью рабочий сквозной CRUD справочников (payroll-eho)."
+    },
+    {
+      "file": "report-09-docrole-doctasks.png",
+      "alt": "doctasks",
+      "cap": "DocRole → «Закрывающие документы»: режим «Аудит по всем кураторам» (корректная граница ролей vs кураторский «Мои задачи», payroll-qh6)."
+    },
+    {
+      "file": "report-10-fd-dashboard.png",
+      "alt": "dashboard",
+      "cap": "ФД → «Дашборд»: три карточки — по валютам, по 5 статусам выплат, ЭДО-нотификации. Полное соответствие payroll-hzj."
+    },
+    {
+      "file": "report-11-fd-rates.png",
+      "alt": "rates",
+      "cap": "ФД → «Параметры расчёта»: work-days input, «Применить» (предложено 20 из календаря), «Добавить валюту», «Загрузить с ЦБ». Сохранение рабочих дней падает в 422 (дефект №1, payroll-jxv)."
+    },
+    {
+      "file": "report-12-fd-summary-blank.png",
+      "alt": "summary-blank",
+      "cap": "ФД → «Свод выплат» (<code>/payments/summary</code>): полностью пустой экран — child-маршрут без Outlet + ФД-редирект (дефект №4, payroll-69n)."
+    },
+    {
+      "file": "report-13-fd-users-admin.png",
+      "alt": "users",
+      "cap": "ФД → «Пользователи»: список 3 ролей, inline-смена роли, self-row disabled (guard), кнопка инвайта. Полное соответствие payroll-efy (F-03)."
+    },
+    {
+      "file": "report-14-dark-theme-violet.png",
+      "alt": "dark-theme",
+      "cap": "Тёмная тема: violet-primary (<code>oklch(0.541 0.281 293)</code>, hue&nbsp;293) согласован, light/dark/system переключаются (payroll-0tg)."
+    }
   ],
   "reco_pipeline_title": "A. По пайплайну (чтобы такое ловилось)",
   "reco_pipeline": [
