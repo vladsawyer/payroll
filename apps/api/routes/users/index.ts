@@ -12,6 +12,20 @@ import { softDeleteUser } from '../../services/users';
 const roleUpdateSchema = z.object({ role: z.enum(['curator', 'fd', 'docrole']) });
 const banUpdateSchema = z.object({ banned: z.boolean(), banReason: z.string().optional() });
 
+// Default page size for the list. The list MUST NOT silently truncate: callers
+// get an explicit `total` and can page via ?limit/?offset, or narrow with ?q.
+const DEFAULT_LIST_LIMIT = 200;
+const MAX_LIST_LIMIT = 1000;
+
+// GET / query contract. `q` searches email (Better Auth defaults to a
+// `email`/`contains` match), so a specific user is always reachable regardless
+// of how many users exist — no scanning the capped page.
+const listQuerySchema = z.object({
+  q: z.string().trim().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(MAX_LIST_LIMIT).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
+});
+
 /**
  * FD user administration routes (F-03), mounted at /api/v1/users. All require
  * `requireRole('fd')`. Role/ban changes go through the Better Auth admin plugin;
@@ -53,12 +67,20 @@ function toListItem(u: AdminUserRow): UserListItem {
 
 export const userRoutes = new Hono()
   .use('*', requireRole('fd'))
-  .get('/', async (c) => {
+  .get('/', zValidator('query', listQuerySchema), async (c) => {
+    const { q, limit, offset } = c.req.valid('query');
     const result = (await auth.api.listUsers({
-      query: { limit: 200 },
+      query: {
+        limit: limit ?? DEFAULT_LIST_LIMIT,
+        ...(offset !== undefined ? { offset } : {}),
+        ...(q ? { searchValue: q } : {}),
+      },
       headers: c.req.raw.headers,
-    })) as { users: AdminUserRow[] };
-    return c.json({ users: result.users.map(toListItem) });
+    })) as { users: AdminUserRow[]; total?: number };
+    return c.json({
+      users: result.users.map(toListItem),
+      total: result.total ?? result.users.length,
+    });
   })
   .patch('/:id', zValidator('json', userPatchSchema), async (c) => {
     const targetId = c.req.param('id');

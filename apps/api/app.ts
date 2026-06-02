@@ -17,6 +17,7 @@ import { paymentsRoutes } from './routes/payments';
 import { performerRoutes } from './routes/performers';
 import { projectRoutes } from './routes/projects';
 import { cbrCurrencyRoutes, ratesRoutes } from './routes/rates';
+import { reimbursementProjectRoutes, reimbursementRoutes } from './routes/reimbursements';
 import { timesheetRoutes } from './routes/timesheet';
 import { userRoutes } from './routes/users';
 
@@ -112,6 +113,25 @@ apiRoutes.route('/payments', paymentsRoutes);
 // `:id` position-1 param name matches the `/clients` mount so RegExpRouter does
 // not throw UnsupportedPathError (which would shadow the /auth/** wildcard).
 apiRoutes.route('/clients/:id/timesheet', timesheetRoutes);
+
+// Reimbursements — curator CRUD + state machine (F-24), FD approve/reject/
+// return/pay + charge_target (F-25), project-tab read model (F-26). Epic
+// payroll-9kq. Curator-scoped reads (G-01); the project tab is UNSCOPED
+// (shared module). Mounted standalone (like /assignments, /payments,
+// /clients/:id/timesheet) to keep the accumulated Hono RPC type within the TS
+// serializer limit (TS7056); the web app calls it via the typed `apiFetch`
+// client. The `:id` position-1 param name matches the other param mounts so
+// RegExpRouter does not throw UnsupportedPathError (which would shadow
+// /auth/**). Mounted AFTER /auth like the other param routes.
+apiRoutes.route('/reimbursements', reimbursementRoutes);
+// Project-tab read model (F-26). Mounted at a DISTINCT top-level prefix rather
+// than nested under /reimbursements: a `/reimbursements/project/:projectId`
+// path sits a literal `project` segment next to /reimbursements/:id (param vs
+// static at the same depth), which makes Hono's RegExpRouter fall back to the
+// linear router and silently shadow the /auth/** wildcard (auth → 404). Same
+// separate-mount workaround as /cbr-currencies vs /rates/:month. Final path:
+// /api/v1/reimbursement-projects/:projectId.
+apiRoutes.route('/reimbursement-projects', reimbursementProjectRoutes);
 
 app.use('/assets/*', serveStatic({ root: '/app/_static' }));
 app.get('/', serveStatic({ path: '/app/_static/index.html' }));

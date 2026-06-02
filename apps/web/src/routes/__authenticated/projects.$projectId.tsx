@@ -1,20 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import {
-  Loader2,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Receipt,
-  SearchX,
-  Trash2,
-  UserPlus,
-} from 'lucide-react';
+import { Loader2, MoreHorizontal, Pencil, Plus, SearchX, Trash2, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { DateField } from '@/components/date-field';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
+import { ProjectReimbursementsTab } from '@/components/reimbursements/project-reimbursements-tab';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -179,7 +171,7 @@ function ProjectCardPage() {
         </TabsContent>
 
         <TabsContent value="reimbursements">
-          <EmptyState icon={Receipt} title="Возмещения появятся здесь" />
+          <ProjectReimbursementsTab projectId={project.id} />
         </TabsContent>
       </Tabs>
 

@@ -89,6 +89,26 @@ describe('GET /api/v1/users (FD-only)', () => {
       expect(item).toHaveProperty(k);
     }
   });
+
+  test('?q narrows the list to the matching user (reachable beyond the page cap)', async () => {
+    // The dev DB holds hundreds of users, so a target can fall past the default
+    // page. Search must locate it regardless of total count — and report a total.
+    const res = await authed(`/api/v1/users?q=${encodeURIComponent(target.email)}`, fd.cookie);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      users: Array<{ id: string; email: string }>;
+      total: number;
+    };
+    expect(body.total).toBeGreaterThanOrEqual(1);
+    expect(body.users.some((u) => u.id === target.id)).toBe(true);
+    // Scoped: every returned row matches the query (no unrelated rows leak in).
+    expect(body.users.every((u) => u.email.includes(target.email))).toBe(true);
+  });
+
+  test('invalid pagination params → 422', async () => {
+    expect((await authed('/api/v1/users?limit=0', fd.cookie)).status).toBe(422);
+    expect((await authed('/api/v1/users?offset=-1', fd.cookie)).status).toBe(422);
+  });
 });
 
 describe('PATCH /api/v1/users/:id role', () => {
@@ -269,7 +289,10 @@ describe('DELETE /api/v1/users/:id — soft-delete + 422 curator guard (G-04)', 
 
   test('soft-deleted user shows [Отключён] in the list', async () => {
     await authed(`/api/v1/users/${target.id}`, fd.cookie, { method: 'DELETE' });
-    const res = await authed('/api/v1/users', fd.cookie);
+    // Search by the target's (unique) email so the lookup is deterministic and
+    // independent of how many users the shared dev DB holds (the row could
+    // otherwise fall beyond the default page).
+    const res = await authed(`/api/v1/users?q=${encodeURIComponent(target.email)}`, fd.cookie);
     const { users } = (await res.json()) as { users: Array<{ id: string; name: string }> };
     const row = users.find((x) => x.id === target.id);
     expect(row?.name).toContain('[Отключён]');

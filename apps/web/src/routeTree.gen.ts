@@ -16,6 +16,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as _authenticatedRouteImport } from './routes/__authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as InviteAcceptRouteImport } from './routes/invite.accept'
+import { Route as _authenticatedReimbursementsRouteImport } from './routes/__authenticated/reimbursements'
 import { Route as _authenticatedProjectsRouteImport } from './routes/__authenticated/projects'
 import { Route as _authenticatedPerformersRouteImport } from './routes/__authenticated/performers'
 import { Route as _authenticatedPaymentsRouteImport } from './routes/__authenticated/payments'
@@ -68,6 +69,12 @@ const InviteAcceptRoute = InviteAcceptRouteImport.update({
   path: '/invite/accept',
   getParentRoute: () => rootRouteImport,
 } as any)
+const _authenticatedReimbursementsRoute =
+  _authenticatedReimbursementsRouteImport.update({
+    id: '/reimbursements',
+    path: '/reimbursements',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
 const _authenticatedProjectsRoute = _authenticatedProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
@@ -181,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/payments': typeof _authenticatedPaymentsRouteWithChildren
   '/performers': typeof _authenticatedPerformersRouteWithChildren
   '/projects': typeof _authenticatedProjectsRouteWithChildren
+  '/reimbursements': typeof _authenticatedReimbursementsRoute
   '/invite/accept': typeof InviteAcceptRoute
   '/admin/users': typeof _authenticatedAdminUsersRoute
   '/clients/$clientId': typeof _authenticatedClientsClientIdRouteWithChildren
@@ -206,6 +214,7 @@ export interface FileRoutesByTo {
   '/payments': typeof _authenticatedPaymentsRouteWithChildren
   '/performers': typeof _authenticatedPerformersRouteWithChildren
   '/projects': typeof _authenticatedProjectsRouteWithChildren
+  '/reimbursements': typeof _authenticatedReimbursementsRoute
   '/invite/accept': typeof InviteAcceptRoute
   '/admin/users': typeof _authenticatedAdminUsersRoute
   '/clients/$clientId': typeof _authenticatedClientsClientIdRouteWithChildren
@@ -233,6 +242,7 @@ export interface FileRoutesById {
   '/__authenticated/payments': typeof _authenticatedPaymentsRouteWithChildren
   '/__authenticated/performers': typeof _authenticatedPerformersRouteWithChildren
   '/__authenticated/projects': typeof _authenticatedProjectsRouteWithChildren
+  '/__authenticated/reimbursements': typeof _authenticatedReimbursementsRoute
   '/invite/accept': typeof InviteAcceptRoute
   '/__authenticated/admin/users': typeof _authenticatedAdminUsersRoute
   '/__authenticated/clients/$clientId': typeof _authenticatedClientsClientIdRouteWithChildren
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/payments'
     | '/performers'
     | '/projects'
+    | '/reimbursements'
     | '/invite/accept'
     | '/admin/users'
     | '/clients/$clientId'
@@ -285,6 +296,7 @@ export interface FileRouteTypes {
     | '/payments'
     | '/performers'
     | '/projects'
+    | '/reimbursements'
     | '/invite/accept'
     | '/admin/users'
     | '/clients/$clientId'
@@ -311,6 +323,7 @@ export interface FileRouteTypes {
     | '/__authenticated/payments'
     | '/__authenticated/performers'
     | '/__authenticated/projects'
+    | '/__authenticated/reimbursements'
     | '/invite/accept'
     | '/__authenticated/admin/users'
     | '/__authenticated/clients/$clientId'
@@ -383,6 +396,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/invite/accept'
       preLoaderRoute: typeof InviteAcceptRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/__authenticated/reimbursements': {
+      id: '/__authenticated/reimbursements'
+      path: '/reimbursements'
+      fullPath: '/reimbursements'
+      preLoaderRoute: typeof _authenticatedReimbursementsRouteImport
+      parentRoute: typeof _authenticatedRoute
     }
     '/__authenticated/projects': {
       id: '/__authenticated/projects'
@@ -602,6 +622,7 @@ interface _authenticatedRouteChildren {
   _authenticatedPaymentsRoute: typeof _authenticatedPaymentsRouteWithChildren
   _authenticatedPerformersRoute: typeof _authenticatedPerformersRouteWithChildren
   _authenticatedProjectsRoute: typeof _authenticatedProjectsRouteWithChildren
+  _authenticatedReimbursementsRoute: typeof _authenticatedReimbursementsRoute
   _authenticatedAdminUsersRoute: typeof _authenticatedAdminUsersRoute
   _authenticatedRatesMonthRoute: typeof _authenticatedRatesMonthRoute
   _authenticatedRatesIndexRoute: typeof _authenticatedRatesIndexRoute
@@ -616,6 +637,7 @@ const _authenticatedRouteChildren: _authenticatedRouteChildren = {
   _authenticatedPaymentsRoute: _authenticatedPaymentsRouteWithChildren,
   _authenticatedPerformersRoute: _authenticatedPerformersRouteWithChildren,
   _authenticatedProjectsRoute: _authenticatedProjectsRouteWithChildren,
+  _authenticatedReimbursementsRoute: _authenticatedReimbursementsRoute,
   _authenticatedAdminUsersRoute: _authenticatedAdminUsersRoute,
   _authenticatedRatesMonthRoute: _authenticatedRatesMonthRoute,
   _authenticatedRatesIndexRoute: _authenticatedRatesIndexRoute,

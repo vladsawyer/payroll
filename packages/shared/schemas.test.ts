@@ -1,15 +1,26 @@
 import { describe, expect, test } from 'bun:test';
 import {
   accountSchema,
+  approveReimbursementInput,
+  createReimbursementInput,
   monthlyEntrySelectSchema,
   paymentSplitInsertSchema,
   paymentSplitPatchSchema,
   paymentSplitSelectSchema,
+  payReimbursementInput,
   performerContractInsertSchema,
   performerContractSelectSchema,
+  projectReimbursementsSummarySchema,
+  reimbCategoryEnum,
   reimbursementInsertSchema,
   reimbursementSelectSchema,
+  reimbursementStatusEnum,
+  rejectReimbursementInput,
+  returnReimbursementInput,
+  sendReimbursementInput,
   sessionSchema,
+  setChargeTargetInput,
+  updateReimbursementInput,
   userSchema,
   verificationSchema,
 } from './index';
@@ -351,5 +362,171 @@ describe('performerContract insert omits id, keeps domain fields', () => {
         contractorId: 'c1',
       }).success
     ).toBe(true);
+  });
+});
+
+// ---- Reimbursement API contracts (payroll-9kq: av7 + ubx + uwx) ------------
+
+const validCreate = {
+  dev_id: 'dev1',
+  project_id: 'proj1',
+  category: 'flight',
+  amount: '100.00',
+  currency: 'RUB',
+};
+
+describe('av7 contract: reimbCategoryEnum', () => {
+  test('1: accepts each of the 7 values; rejects ready/misc/empty', () => {
+    for (const v of ['flight', 'hotel', 'food', 'fuel', 'equipment', 'representation', 'other']) {
+      expect(reimbCategoryEnum.safeParse(v).success).toBe(true);
+    }
+    expect(reimbCategoryEnum.safeParse('ready').success).toBe(false);
+    expect(reimbCategoryEnum.safeParse('misc').success).toBe(false);
+    expect(reimbCategoryEnum.safeParse('').success).toBe(false);
+  });
+});
+
+describe('av7 contract: reimbursementStatusEnum (INV-21 no ready)', () => {
+  test('2: accepts the 6 statuses, rejects ready', () => {
+    for (const v of ['pending', 'sent', 'approved', 'rejected', 'returned', 'paid']) {
+      expect(reimbursementStatusEnum.safeParse(v).success).toBe(true);
+    }
+    expect(reimbursementStatusEnum.safeParse('ready').success).toBe(false);
+  });
+});
+
+describe('av7 contract: createReimbursementInput', () => {
+  test('3: accepts a valid non-other payload (no other_text)', () => {
+    expect(createReimbursementInput.safeParse(validCreate).success).toBe(true);
+  });
+  test('4: category=other with missing/empty other_text → error on other_text path', () => {
+    const missing = createReimbursementInput.safeParse({ ...validCreate, category: 'other' });
+    expect(missing.success).toBe(false);
+    if (!missing.success) {
+      expect(missing.error.issues.some((i) => i.path.includes('other_text'))).toBe(true);
+    }
+    const empty = createReimbursementInput.safeParse({
+      ...validCreate,
+      category: 'other',
+      other_text: '   ',
+    });
+    expect(empty.success).toBe(false);
+  });
+  test('5: category=other with non-empty other_text → ok', () => {
+    expect(
+      createReimbursementInput.safeParse({
+        ...validCreate,
+        category: 'other',
+        other_text: 'misc lunch',
+      }).success
+    ).toBe(true);
+  });
+  test('6: amount 0/-5/non-decimal rejected; 100.00 accepted', () => {
+    expect(createReimbursementInput.safeParse({ ...validCreate, amount: '0' }).success).toBe(false);
+    expect(createReimbursementInput.safeParse({ ...validCreate, amount: '-5' }).success).toBe(
+      false
+    );
+    expect(createReimbursementInput.safeParse({ ...validCreate, amount: 'abc' }).success).toBe(
+      false
+    );
+    expect(createReimbursementInput.safeParse({ ...validCreate, amount: '100.00' }).success).toBe(
+      true
+    );
+  });
+  test('7: rejects missing required keys and client-supplied server-only fields', () => {
+    const { dev_id, ...noDev } = validCreate;
+    expect(createReimbursementInput.safeParse(noDev).success).toBe(false);
+    expect(createReimbursementInput.safeParse({}).success).toBe(false);
+    // server-only fields are rejected by .strict()
+    expect(createReimbursementInput.safeParse({ ...validCreate, status: 'pending' }).success).toBe(
+      false
+    );
+    expect(
+      createReimbursementInput.safeParse({ ...validCreate, month: '2026-06-01' }).success
+    ).toBe(false);
+    expect(
+      createReimbursementInput.safeParse({ ...validCreate, curator_user_id: 'u1' }).success
+    ).toBe(false);
+  });
+});
+
+describe('av7 contract: updateReimbursementInput', () => {
+  test('8: partial of create (no status), enforces other⇒other_text when category present', () => {
+    expect(updateReimbursementInput.safeParse({ amount: '50.00' }).success).toBe(true);
+    expect(updateReimbursementInput.safeParse({}).success).toBe(true);
+    expect(updateReimbursementInput.safeParse({ status: 'sent' }).success).toBe(false);
+    expect(updateReimbursementInput.safeParse({ category: 'other' }).success).toBe(false);
+    expect(updateReimbursementInput.safeParse({ category: 'other', other_text: 'x' }).success).toBe(
+      true
+    );
+  });
+});
+
+describe('ubx contract: FD action inputs', () => {
+  test('1: approveReimbursementInput REQUIRES charge_target ∈ {project,company}', () => {
+    expect(
+      approveReimbursementInput.safeParse({ charge_target: 'project', version: 1 }).success
+    ).toBe(true);
+    expect(
+      approveReimbursementInput.safeParse({ charge_target: 'company', version: 1 }).success
+    ).toBe(true);
+    expect(approveReimbursementInput.safeParse({ version: 1 }).success).toBe(false);
+    expect(approveReimbursementInput.safeParse({ charge_target: '', version: 1 }).success).toBe(
+      false
+    );
+    expect(
+      approveReimbursementInput.safeParse({ charge_target: 'other', version: 1 }).success
+    ).toBe(false);
+  });
+  test('2: returnReimbursementInput.return_comment is min(1), whitespace rejected', () => {
+    expect(
+      returnReimbursementInput.safeParse({ return_comment: 'fix X', version: 1 }).success
+    ).toBe(true);
+    expect(returnReimbursementInput.safeParse({ return_comment: '', version: 1 }).success).toBe(
+      false
+    );
+    expect(returnReimbursementInput.safeParse({ return_comment: '   ', version: 1 }).success).toBe(
+      false
+    );
+  });
+  test('3: setChargeTargetInput requires charge_target ∈ {project,company}', () => {
+    expect(setChargeTargetInput.safeParse({ charge_target: 'company', version: 2 }).success).toBe(
+      true
+    );
+    expect(setChargeTargetInput.safeParse({ version: 2 }).success).toBe(false);
+  });
+  test('4: rejectReimbursementInput carries version consistently with send', () => {
+    expect(rejectReimbursementInput.safeParse({ version: 1 }).success).toBe(true);
+    expect(sendReimbursementInput.safeParse({ version: 1 }).success).toBe(true);
+    expect(payReimbursementInput.safeParse({ version: 3 }).success).toBe(true);
+  });
+});
+
+describe('uwx contract: ProjectReimbursementsSummary', () => {
+  test('1: parses a valid grouped projection; rejects numeric amount / ready key', () => {
+    const valid = {
+      rows: [],
+      byCurator: [
+        {
+          curatorUserId: 'u1',
+          curatorName: 'Alice',
+          statusSums: { pending: { count: 2, amountByCurrency: { RUB: '200.0000' } } },
+        },
+      ],
+      totals: { pending: { count: 2, amountByCurrency: { RUB: '200.0000' } } },
+    };
+    expect(projectReimbursementsSummarySchema.safeParse(valid).success).toBe(true);
+
+    const numericAmount = {
+      ...valid,
+      totals: { pending: { count: 2, amountByCurrency: { RUB: 200 } } },
+    };
+    expect(projectReimbursementsSummarySchema.safeParse(numericAmount).success).toBe(false);
+
+    const readyKey = {
+      ...valid,
+      totals: { ready: { count: 1, amountByCurrency: { RUB: '1.0000' } } },
+    };
+    expect(projectReimbursementsSummarySchema.safeParse(readyKey).success).toBe(false);
   });
 });

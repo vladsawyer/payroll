@@ -1013,6 +1013,119 @@ export const reimbursementInsertSchema = makeInsert(
 );
 export const reimbursementPatchSchema = reimbursementInsertSchema.partial();
 
+/* ============================================================================
+ * Reimbursement API contracts (F-24/F-25/F-26 — payroll-9kq).
+ *
+ * These are the WIRE contracts the curator/FD/project-tab endpoints validate,
+ * distinct from the DB-row mirror schemas above. `month`, `curator_user_id`,
+ * `created_by`, `status`, `charge_target`, `version`, `approved_*` are NEVER
+ * client inputs — they are server-derived (ED-008 / INV-22 / G-18). Money/date
+ * are string-decimal / ISO strings (G-19). The `category === 'other' ⇒
+ * other_text non-empty` rule (UR-24) is enforced via superRefine and mirrors
+ * the service belt-and-suspenders check.
+ * ==========================================================================*/
+
+/** Shared `other ⇒ other_text` superRefine (UR-24, INV). */
+function refineOtherText(
+  data: { category?: string; other_text?: string | null },
+  ctx: z.RefinementCtx
+): void {
+  if (data.category === 'other' && (data.other_text ?? '').trim().length === 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['other_text'],
+      message: 'Укажите описание категории',
+    });
+  }
+}
+
+/** Curator create-reimbursement input (UR-24). POST omits month/status/etc. */
+export const createReimbursementInput = z
+  .object({
+    dev_id: id,
+    project_id: id,
+    category: reimbCategoryEnum,
+    amount: money.refine((v) => Number.parseFloat(v) > 0, 'amount must be > 0'),
+    currency: currencyCode,
+    description: z.string().optional(),
+    desired_pay_date: isoDate.optional(),
+    other_text: z.string().optional(),
+  })
+  .strict()
+  .superRefine(refineOtherText);
+export type CreateReimbursementInput = z.infer<typeof createReimbursementInput>;
+
+/** Curator edit-reimbursement input — partial of create, NO status (UR-24). */
+export const updateReimbursementInput = z
+  .object({
+    dev_id: id.optional(),
+    project_id: id.optional(),
+    category: reimbCategoryEnum.optional(),
+    amount: money.refine((v) => Number.parseFloat(v) > 0, 'amount must be > 0').optional(),
+    currency: currencyCode.optional(),
+    description: z.string().optional(),
+    desired_pay_date: isoDate.optional(),
+    other_text: z.string().optional(),
+  })
+  .strict()
+  .superRefine(refineOtherText);
+export type UpdateReimbursementInput = z.infer<typeof updateReimbursementInput>;
+
+/** Optimistic-concurrency version carried in the action body (mirrors If-Match). */
+const reimbursementVersion = z.coerce.number().int().nonnegative();
+
+/** Curator «Отправить ФД» / «Исправить и переотправить» (pending|returned → sent). */
+export const sendReimbursementInput = z.object({ version: reimbursementVersion }).strict();
+export type SendReimbursementInput = z.infer<typeof sendReimbursementInput>;
+
+/** FD «Утвердить» — charge_target MANDATORY (G-18, sent|pending → approved). */
+export const approveReimbursementInput = z
+  .object({ charge_target: chargeTargetEnum, version: reimbursementVersion })
+  .strict();
+export type ApproveReimbursementInput = z.infer<typeof approveReimbursementInput>;
+
+/** FD «Отклонить» (→ rejected). */
+export const rejectReimbursementInput = z.object({ version: reimbursementVersion }).strict();
+export type RejectReimbursementInput = z.infer<typeof rejectReimbursementInput>;
+
+/** FD «Вернуть на доработку» — return_comment required (sent → returned). */
+export const returnReimbursementInput = z
+  .object({ return_comment: z.string().trim().min(1), version: reimbursementVersion })
+  .strict();
+export type ReturnReimbursementInput = z.infer<typeof returnReimbursementInput>;
+
+/** FD «Оплачено» (approved → paid). */
+export const payReimbursementInput = z.object({ version: reimbursementVersion }).strict();
+export type PayReimbursementInput = z.infer<typeof payReimbursementInput>;
+
+/** FD standalone set charge_target (any status EXCEPT rejected, UR-25). */
+export const setChargeTargetInput = z
+  .object({ charge_target: chargeTargetEnum, version: reimbursementVersion })
+  .strict();
+export type SetChargeTargetInput = z.infer<typeof setChargeTargetInput>;
+
+/**
+ * Project-tab grouped read model (UR-26 / F-26). Per-status sums grouped by
+ * currency (never cross-currency summed); rows grouped by created_by (curator).
+ */
+const statusSumSchema = z.object({
+  count: z.number().int().nonnegative(),
+  amountByCurrency: z.record(z.string(), money),
+});
+export const projectReimbursementsSummarySchema = z.object({
+  rows: z.array(reimbursementSelectSchema),
+  byCurator: z.array(
+    z.object({
+      curatorUserId: id,
+      curatorName: z.string(),
+      statusSums: z.record(reimbursementStatusEnum, statusSumSchema),
+    })
+  ),
+  totals: z.record(reimbursementStatusEnum, statusSumSchema),
+});
+export type ProjectReimbursementsSummary = z.infer<typeof projectReimbursementsSummarySchema>;
+export type ReimbursementStatusSum = z.infer<typeof statusSumSchema>;
+
 export const notificationSelectSchema = z.object({
   id,
   type: z.string(),
