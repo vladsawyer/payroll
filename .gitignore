@@ -164,3 +164,5 @@ prod-server
 .dolt/
 *.db
 .beads-credential-key
+.beads
+docs/pipeline
