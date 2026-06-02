@@ -8,5 +8,5 @@ export function Logo({ size }: { size: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
     '3xl': 'text-7xl 4xl:text-8xl',
     '4xl': 'text-8xl 5xl:text-9xl',
   };
-  return <span className={`font-logo ${sizes[size]}`}>Your logo</span>;
+  return <span className={`font-logo ${sizes[size]}`}>Payroll Inc</span>;
 }

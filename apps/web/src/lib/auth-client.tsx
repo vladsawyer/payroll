@@ -27,3 +27,19 @@ export const { useSession, signIn, signUp, signOut, forgetPassword, resetPasswor
 
 export type Session = typeof authClient.$Infer.Session;
 export type User = typeof authClient.$Infer.Session.user;
+
+const ROLES = ['curator', 'fd', 'docrole'] as const;
+type Role = (typeof ROLES)[number];
+
+/**
+ * Read the user's single `role` off a session-shaped object, defaulting to
+ * `docrole` (rbac.md §2.5) when the session is absent or carries no / an unknown
+ * role. Accepts a loosely-typed shape so it works with both the live session and
+ * test fixtures.
+ */
+export function getRole(session: { user?: { role?: unknown } } | null | undefined): Role {
+  const role = session?.user?.role;
+  return typeof role === 'string' && (ROLES as readonly string[]).includes(role)
+    ? (role as Role)
+    : 'docrole';
+}

@@ -30,7 +30,7 @@ export function NotificationBell() {
     });
   };
 
-  const badgeLabel = unreadCount > 9 ? '9+' : String(unreadCount);
+  const badgeLabel = unreadCount > 99 ? '99+' : String(unreadCount);
 
   return (
     <Popover>

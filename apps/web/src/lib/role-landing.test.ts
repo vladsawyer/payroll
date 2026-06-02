@@ -1,36 +1,31 @@
-// NOTE: vitest is not yet set up in apps/web (epic payroll-0tg / payroll-2s0).
-// These are pure-function tests written runner-agnostic via `bun:test` so they
-// can be verified now and migrated to vitest when the web runner lands.
-import { describe, expect, test } from 'bun:test';
+// Pure-function tests for the post-login landing + rate-limit copy. Migrated to
+// the apps/web vitest runner (payroll-2s0) from the interim `bun:test` shim.
+import { describe, expect, test } from 'vitest';
 import { defaultLandingForRole, landingTargetForRole, rateLimitMessage } from './role-landing';
 
 describe('landingTargetForRole', () => {
   test('maps each role to its intended landing', () => {
     expect(landingTargetForRole('curator')).toBe('/payments');
     expect(landingTargetForRole('fd')).toBe('/dashboard');
-    expect(landingTargetForRole('docrole')).toBe('/performers');
+    expect(landingTargetForRole('docrole')).toBe('/doc-tasks');
   });
 
-  test('unknown / undefined → /dashboard', () => {
-    expect(landingTargetForRole(undefined)).toBe('/dashboard');
-    expect(landingTargetForRole(null)).toBe('/dashboard');
-    expect(landingTargetForRole('superuser')).toBe('/dashboard');
+  test('unknown / undefined → docrole home (/doc-tasks)', () => {
+    expect(landingTargetForRole(undefined)).toBe('/doc-tasks');
+    expect(landingTargetForRole(null)).toBe('/doc-tasks');
+    expect(landingTargetForRole('superuser')).toBe('/doc-tasks');
   });
 });
 
-describe('defaultLandingForRole (route-registration aware)', () => {
-  test('fd → /dashboard (route exists)', () => {
+describe('defaultLandingForRole', () => {
+  test('per-role home — routes now all exist', () => {
+    expect(defaultLandingForRole('curator')).toBe('/payments');
     expect(defaultLandingForRole('fd')).toBe('/dashboard');
+    expect(defaultLandingForRole('docrole')).toBe('/doc-tasks');
   });
 
-  test('curator/docrole downgrade to /dashboard until their routes exist', () => {
-    // /payments and /performers are not yet registered file-routes.
-    expect(defaultLandingForRole('curator')).toBe('/dashboard');
-    expect(defaultLandingForRole('docrole')).toBe('/dashboard');
-  });
-
-  test('unknown → /dashboard', () => {
-    expect(defaultLandingForRole(undefined)).toBe('/dashboard');
+  test('unknown → docrole home', () => {
+    expect(defaultLandingForRole(undefined)).toBe('/doc-tasks');
   });
 });
 
