@@ -66,21 +66,13 @@ describe('curatorScope', () => {
 describe('routing constants', () => {
   it('7. CURATOR_SCOPED_TABLES is exactly the three owned tables', () => {
     const scoped: string[] = [...CURATOR_SCOPED_TABLES];
-    expect(scoped.sort()).toEqual(
-      ['doc_tasks', 'monthly_entries', 'reimbursements'].sort()
-    );
+    expect(scoped.sort()).toEqual(['doc_tasks', 'monthly_entries', 'reimbursements'].sort());
   });
 
   it('8. CURATOR_SHARED_TABLES is the five shared tables and disjoint from scoped', () => {
     const shared: string[] = [...CURATOR_SHARED_TABLES];
     expect(shared.sort()).toEqual(
-      [
-        'assignments',
-        'clients',
-        'projects',
-        'project_team_members',
-        'timesheet_entries',
-      ].sort()
+      ['assignments', 'clients', 'projects', 'project_team_members', 'timesheet_entries'].sort()
     );
     // G-01: shared modules are NEVER scoped — the sets must be disjoint.
     const scoped = new Set<string>(CURATOR_SCOPED_TABLES);

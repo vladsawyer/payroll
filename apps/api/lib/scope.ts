@@ -19,11 +19,7 @@ type ScopeUser = { id: string; role: UserRole };
  * (These ship in the schema epic; the helper is column-agnostic so it can be
  * authored/tested ahead of the concrete tables.)
  */
-export const CURATOR_SCOPED_TABLES = [
-  'monthly_entries',
-  'doc_tasks',
-  'reimbursements',
-] as const;
+export const CURATOR_SCOPED_TABLES = ['monthly_entries', 'doc_tasks', 'reimbursements'] as const;
 
 /**
  * Shared modules: visible/editable to ALL curators (G-01). These must NEVER
@@ -57,10 +53,7 @@ export type CuratorSharedTable = (typeof CURATOR_SHARED_TABLES)[number];
  *   const where = and(eq(t.month, m), curatorScope(user, t.curatorUserId));
  *   db.select().from(t).where(where);
  */
-export function curatorScope(
-  user: ScopeUser,
-  curatorUserIdColumn: PgColumn
-): SQL | undefined {
+export function curatorScope(user: ScopeUser, curatorUserIdColumn: PgColumn): SQL | undefined {
   if (user.role === 'curator') {
     return eq(curatorUserIdColumn, user.id);
   }
@@ -81,10 +74,7 @@ export function curatorScope(
  * caller), then guard updates/deletes with this check (or the equivalent
  * read-then-scope-on-write pattern).
  */
-export function assertCuratorOwns(
-  user: ScopeUser,
-  row: { curatorUserId: string }
-): boolean {
+export function assertCuratorOwns(user: ScopeUser, row: { curatorUserId: string }): boolean {
   if (user.role !== 'curator') {
     return true;
   }

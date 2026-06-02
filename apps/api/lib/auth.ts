@@ -21,7 +21,17 @@ import { resend } from './email';
 // spread as mutable arrays so the produced AccessControl matches the plugin's
 // generic type — `as const` / readonly statements do not satisfy it).
 const adminStatements = {
-  user: ['create', 'list', 'set-role', 'ban', 'impersonate', 'delete', 'set-password', 'get', 'update'],
+  user: [
+    'create',
+    'list',
+    'set-role',
+    'ban',
+    'impersonate',
+    'delete',
+    'set-password',
+    'get',
+    'update',
+  ],
   session: ['list', 'revoke', 'delete'],
 } satisfies Record<string, string[]>;
 

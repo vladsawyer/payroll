@@ -93,12 +93,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -185,12 +181,8 @@
           "name": "assignment_rate_history_assignment_id_assignments_id_fk",
           "tableFrom": "assignment_rate_history",
           "tableTo": "assignments",
-          "columnsFrom": [
-            "assignment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["assignment_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -198,12 +190,8 @@
           "name": "assignment_rate_history_changed_by_user_id_fk",
           "tableFrom": "assignment_rate_history",
           "tableTo": "user",
-          "columnsFrom": [
-            "changed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["changed_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -371,12 +359,8 @@
           "name": "assignments_project_id_projects_id_fk",
           "tableFrom": "assignments",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -384,12 +368,8 @@
           "name": "assignments_dev_id_developers_id_fk",
           "tableFrom": "assignments",
           "tableTo": "developers",
-          "columnsFrom": [
-            "dev_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["dev_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -397,12 +377,8 @@
           "name": "assignments_contractor_id_contractors_id_fk",
           "tableFrom": "assignments",
           "tableTo": "contractors",
-          "columnsFrom": [
-            "contractor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contractor_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -410,12 +386,8 @@
           "name": "assignments_performer_id_performers_id_fk",
           "tableFrom": "assignments",
           "tableTo": "performers",
-          "columnsFrom": [
-            "performer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["performer_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -423,12 +395,8 @@
           "name": "assignments_updated_by_user_id_fk",
           "tableFrom": "assignments",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -569,12 +537,8 @@
           "name": "client_roles_client_id_clients_id_fk",
           "tableFrom": "client_roles",
           "tableTo": "clients",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -582,12 +546,8 @@
           "name": "client_roles_updated_by_user_id_fk",
           "tableFrom": "client_roles",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -702,12 +662,8 @@
           "name": "clients_curator_user_id_user_id_fk",
           "tableFrom": "clients",
           "tableTo": "user",
-          "columnsFrom": [
-            "curator_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["curator_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -715,12 +671,8 @@
           "name": "clients_updated_by_user_id_fk",
           "tableFrom": "clients",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -916,12 +868,8 @@
           "name": "contractors_updated_by_user_id_fk",
           "tableFrom": "contractors",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1002,12 +950,8 @@
           "name": "developers_updated_by_user_id_fk",
           "tableFrom": "developers",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1143,12 +1087,8 @@
           "name": "doc_tasks_curator_user_id_user_id_fk",
           "tableFrom": "doc_tasks",
           "tableTo": "user",
-          "columnsFrom": [
-            "curator_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["curator_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1156,12 +1096,8 @@
           "name": "doc_tasks_dev_id_developers_id_fk",
           "tableFrom": "doc_tasks",
           "tableTo": "developers",
-          "columnsFrom": [
-            "dev_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["dev_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1169,12 +1105,8 @@
           "name": "doc_tasks_updated_by_user_id_fk",
           "tableFrom": "doc_tasks",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1484,12 +1416,8 @@
           "name": "monthly_entries_curator_user_id_user_id_fk",
           "tableFrom": "monthly_entries",
           "tableTo": "user",
-          "columnsFrom": [
-            "curator_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["curator_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1497,12 +1425,8 @@
           "name": "monthly_entries_assignment_id_assignments_id_fk",
           "tableFrom": "monthly_entries",
           "tableTo": "assignments",
-          "columnsFrom": [
-            "assignment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["assignment_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1510,12 +1434,8 @@
           "name": "monthly_entries_dev_id_developers_id_fk",
           "tableFrom": "monthly_entries",
           "tableTo": "developers",
-          "columnsFrom": [
-            "dev_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["dev_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1523,12 +1443,8 @@
           "name": "monthly_entries_performer_id_performers_id_fk",
           "tableFrom": "monthly_entries",
           "tableTo": "performers",
-          "columnsFrom": [
-            "performer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["performer_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1536,12 +1452,8 @@
           "name": "monthly_entries_updated_by_user_id_fk",
           "tableFrom": "monthly_entries",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1679,12 +1591,8 @@
           "name": "notifications_created_by_user_id_fk",
           "tableFrom": "notifications",
           "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1845,12 +1753,8 @@
           "name": "payment_splits_dev_id_developers_id_fk",
           "tableFrom": "payment_splits",
           "tableTo": "developers",
-          "columnsFrom": [
-            "dev_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["dev_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1858,12 +1762,8 @@
           "name": "payment_splits_contractor_id_contractors_id_fk",
           "tableFrom": "payment_splits",
           "tableTo": "contractors",
-          "columnsFrom": [
-            "contractor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contractor_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1871,12 +1771,8 @@
           "name": "payment_splits_performer_id_performers_id_fk",
           "tableFrom": "payment_splits",
           "tableTo": "performers",
-          "columnsFrom": [
-            "performer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["performer_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1884,12 +1780,8 @@
           "name": "payment_splits_updated_by_user_id_fk",
           "tableFrom": "payment_splits",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1998,12 +1890,8 @@
           "name": "performer_contracts_performer_id_performers_id_fk",
           "tableFrom": "performer_contracts",
           "tableTo": "performers",
-          "columnsFrom": [
-            "performer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["performer_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2011,12 +1899,8 @@
           "name": "performer_contracts_contractor_id_contractors_id_fk",
           "tableFrom": "performer_contracts",
           "tableTo": "contractors",
-          "columnsFrom": [
-            "contractor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contractor_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -2091,12 +1975,8 @@
           "name": "performer_personal_data_history_performer_id_performers_id_fk",
           "tableFrom": "performer_personal_data_history",
           "tableTo": "performers",
-          "columnsFrom": [
-            "performer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["performer_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2104,12 +1984,8 @@
           "name": "performer_personal_data_history_saved_by_user_id_fk",
           "tableFrom": "performer_personal_data_history",
           "tableTo": "user",
-          "columnsFrom": [
-            "saved_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["saved_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2423,12 +2299,8 @@
           "name": "performers_dev_id_developers_id_fk",
           "tableFrom": "performers",
           "tableTo": "developers",
-          "columnsFrom": [
-            "dev_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["dev_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2436,12 +2308,8 @@
           "name": "performers_updated_by_user_id_fk",
           "tableFrom": "performers",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2569,12 +2437,8 @@
           "name": "project_team_events_member_id_project_team_members_id_fk",
           "tableFrom": "project_team_events",
           "tableTo": "project_team_members",
-          "columnsFrom": [
-            "member_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["member_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2582,12 +2446,8 @@
           "name": "project_team_events_created_by_user_id_fk",
           "tableFrom": "project_team_events",
           "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2774,12 +2634,8 @@
           "name": "project_team_members_project_id_projects_id_fk",
           "tableFrom": "project_team_members",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2787,12 +2643,8 @@
           "name": "project_team_members_dev_id_developers_id_fk",
           "tableFrom": "project_team_members",
           "tableTo": "developers",
-          "columnsFrom": [
-            "dev_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["dev_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2800,12 +2652,8 @@
           "name": "project_team_members_performer_id_performers_id_fk",
           "tableFrom": "project_team_members",
           "tableTo": "performers",
-          "columnsFrom": [
-            "performer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["performer_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2813,12 +2661,8 @@
           "name": "project_team_members_client_role_id_client_roles_id_fk",
           "tableFrom": "project_team_members",
           "tableTo": "client_roles",
-          "columnsFrom": [
-            "client_role_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["client_role_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2826,12 +2670,8 @@
           "name": "project_team_members_curator_user_id_user_id_fk",
           "tableFrom": "project_team_members",
           "tableTo": "user",
-          "columnsFrom": [
-            "curator_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["curator_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2839,12 +2679,8 @@
           "name": "project_team_members_updated_by_user_id_fk",
           "tableFrom": "project_team_members",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2925,12 +2761,8 @@
           "name": "project_team_notes_member_id_project_team_members_id_fk",
           "tableFrom": "project_team_notes",
           "tableTo": "project_team_members",
-          "columnsFrom": [
-            "member_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["member_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2938,12 +2770,8 @@
           "name": "project_team_notes_created_by_user_id_fk",
           "tableFrom": "project_team_notes",
           "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3049,12 +2877,8 @@
           "name": "project_team_rate_history_member_id_project_team_members_id_fk",
           "tableFrom": "project_team_rate_history",
           "tableTo": "project_team_members",
-          "columnsFrom": [
-            "member_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["member_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3062,12 +2886,8 @@
           "name": "project_team_rate_history_changed_by_user_id_fk",
           "tableFrom": "project_team_rate_history",
           "tableTo": "user",
-          "columnsFrom": [
-            "changed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["changed_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3158,12 +2978,8 @@
           "name": "project_team_system_access_member_id_project_team_members_id_fk",
           "tableFrom": "project_team_system_access",
           "tableTo": "project_team_members",
-          "columnsFrom": [
-            "member_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["member_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3279,12 +3095,8 @@
           "name": "projects_client_id_clients_id_fk",
           "tableFrom": "projects",
           "tableTo": "clients",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3292,12 +3104,8 @@
           "name": "projects_curator_user_id_user_id_fk",
           "tableFrom": "projects",
           "tableTo": "user",
-          "columnsFrom": [
-            "curator_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["curator_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3305,12 +3113,8 @@
           "name": "projects_updated_by_user_id_fk",
           "tableFrom": "projects",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3400,12 +3204,8 @@
           "name": "rate_currencies_rates_id_rates_id_fk",
           "tableFrom": "rate_currencies",
           "tableTo": "rates",
-          "columnsFrom": [
-            "rates_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rates_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3472,12 +3272,8 @@
           "name": "rates_updated_by_user_id_fk",
           "tableFrom": "rates",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3487,9 +3283,7 @@
         "rates_month_unique": {
           "name": "rates_month_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "month"
-          ]
+          "columns": ["month"]
         }
       },
       "policies": {},
@@ -3723,12 +3517,8 @@
           "name": "reimbursements_curator_user_id_user_id_fk",
           "tableFrom": "reimbursements",
           "tableTo": "user",
-          "columnsFrom": [
-            "curator_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["curator_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3736,12 +3526,8 @@
           "name": "reimbursements_dev_id_developers_id_fk",
           "tableFrom": "reimbursements",
           "tableTo": "developers",
-          "columnsFrom": [
-            "dev_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["dev_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3749,12 +3535,8 @@
           "name": "reimbursements_project_id_projects_id_fk",
           "tableFrom": "reimbursements",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3762,12 +3544,8 @@
           "name": "reimbursements_performer_id_performers_id_fk",
           "tableFrom": "reimbursements",
           "tableTo": "performers",
-          "columnsFrom": [
-            "performer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["performer_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3775,12 +3553,8 @@
           "name": "reimbursements_created_by_user_id_fk",
           "tableFrom": "reimbursements",
           "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3788,12 +3562,8 @@
           "name": "reimbursements_approved_by_user_id_fk",
           "tableFrom": "reimbursements",
           "tableTo": "user",
-          "columnsFrom": [
-            "approved_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["approved_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3801,12 +3571,8 @@
           "name": "reimbursements_updated_by_user_id_fk",
           "tableFrom": "reimbursements",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3887,12 +3653,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3902,9 +3664,7 @@
         "session_token_unique": {
           "name": "session_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -4029,12 +3789,8 @@
           "name": "timesheet_entries_project_id_projects_id_fk",
           "tableFrom": "timesheet_entries",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -4042,12 +3798,8 @@
           "name": "timesheet_entries_team_member_id_project_team_members_id_fk",
           "tableFrom": "timesheet_entries",
           "tableTo": "project_team_members",
-          "columnsFrom": [
-            "team_member_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["team_member_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -4055,12 +3807,8 @@
           "name": "timesheet_entries_updated_by_user_id_fk",
           "tableFrom": "timesheet_entries",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4178,12 +3926,8 @@
           "name": "user_updated_by_user_id_fk",
           "tableFrom": "user",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4193,9 +3937,7 @@
         "user_email_unique": {
           "name": "user_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -4285,12 +4027,8 @@
           "name": "user_invites_invited_by_user_id_fk",
           "tableFrom": "user_invites",
           "tableTo": "user",
-          "columnsFrom": [
-            "invited_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invited_by"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -4298,12 +4036,8 @@
           "name": "user_invites_accepted_user_id_user_id_fk",
           "tableFrom": "user_invites",
           "tableTo": "user",
-          "columnsFrom": [
-            "accepted_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["accepted_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4313,9 +4047,7 @@
         "user_invites_token_hash_unique": {
           "name": "user_invites_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -4376,182 +4108,97 @@
     "public.assignment_rate_type": {
       "name": "assignment_rate_type",
       "schema": "public",
-      "values": [
-        "monthly",
-        "hourly"
-      ]
+      "values": ["monthly", "hourly"]
     },
     "public.charge_target": {
       "name": "charge_target",
       "schema": "public",
-      "values": [
-        "project",
-        "company"
-      ]
+      "values": ["project", "company"]
     },
     "public.doc_task_ready": {
       "name": "doc_task_ready",
       "schema": "public",
-      "values": [
-        "not_ready",
-        "ready"
-      ]
+      "values": ["not_ready", "ready"]
     },
     "public.doc_task_status": {
       "name": "doc_task_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "done"
-      ]
+      "values": ["pending", "done"]
     },
     "public.email_status": {
       "name": "email_status",
       "schema": "public",
-      "values": [
-        "none",
-        "pending",
-        "sent",
-        "failed"
-      ]
+      "values": ["none", "pending", "sent", "failed"]
     },
     "public.event_type": {
       "name": "event_type",
       "schema": "public",
-      "values": [
-        "onboard",
-        "offboard",
-        "rate_change",
-        "note",
-        "access"
-      ]
+      "values": ["onboard", "offboard", "rate_change", "note", "access"]
     },
     "public.idempotency_status": {
       "name": "idempotency_status",
       "schema": "public",
-      "values": [
-        "in_progress",
-        "completed"
-      ]
+      "values": ["in_progress", "completed"]
     },
     "public.jurisdiction": {
       "name": "jurisdiction",
       "schema": "public",
-      "values": [
-        "RU",
-        "US"
-      ]
+      "values": ["RU", "US"]
     },
     "public.org_form_ru_contractor": {
       "name": "org_form_ru_contractor",
       "schema": "public",
-      "values": [
-        "ИП",
-        "ООО"
-      ]
+      "values": ["ИП", "ООО"]
     },
     "public.org_form_ru_performer": {
       "name": "org_form_ru_performer",
       "schema": "public",
-      "values": [
-        "Самозанятый",
-        "ИП",
-        "ООО",
-        "ФЛ"
-      ]
+      "values": ["Самозанятый", "ИП", "ООО", "ФЛ"]
     },
     "public.org_form_us_contractor": {
       "name": "org_form_us_contractor",
       "schema": "public",
-      "values": [
-        "LLC",
-        "INC",
-        "Other"
-      ]
+      "values": ["LLC", "INC", "Other"]
     },
     "public.org_form_us_performer": {
       "name": "org_form_us_performer",
       "schema": "public",
-      "values": [
-        "LLC",
-        "Sole Proprietorship",
-        "INC",
-        "Other"
-      ]
+      "values": ["LLC", "Sole Proprietorship", "INC", "Other"]
     },
     "public.paymentsplit_status": {
       "name": "paymentsplit_status",
       "schema": "public",
-      "values": [
-        "not_ready",
-        "ready",
-        "payment_ready",
-        "paid"
-      ]
+      "values": ["not_ready", "ready", "payment_ready", "paid"]
     },
     "public.payment_status": {
       "name": "payment_status",
       "schema": "public",
-      "values": [
-        "not_ready",
-        "ready",
-        "deferred",
-        "payment_ready",
-        "paid"
-      ]
+      "values": ["not_ready", "ready", "deferred", "payment_ready", "paid"]
     },
     "public.rate_type": {
       "name": "rate_type",
       "schema": "public",
-      "values": [
-        "daily",
-        "hourly",
-        "monthly"
-      ]
+      "values": ["daily", "hourly", "monthly"]
     },
     "public.reimb_category": {
       "name": "reimb_category",
       "schema": "public",
-      "values": [
-        "flight",
-        "hotel",
-        "food",
-        "fuel",
-        "equipment",
-        "representation",
-        "other"
-      ]
+      "values": ["flight", "hotel", "food", "fuel", "equipment", "representation", "other"]
     },
     "public.reimbursement_status": {
       "name": "reimbursement_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "sent",
-        "approved",
-        "rejected",
-        "returned",
-        "paid"
-      ]
+      "values": ["pending", "sent", "approved", "rejected", "returned", "paid"]
     },
     "public.system_access": {
       "name": "system_access",
       "schema": "public",
-      "values": [
-        "Jira",
-        "Claude",
-        "Confluence",
-        "Zoom"
-      ]
+      "values": ["Jira", "Claude", "Confluence", "Zoom"]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "curator",
-        "fd",
-        "docrole"
-      ]
+      "values": ["curator", "fd", "docrole"]
     }
   },
   "schemas": {},

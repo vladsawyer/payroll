@@ -1,12 +1,25 @@
 import { Hono } from 'hono';
 import { serveStatic } from 'hono/bun';
 import { logger } from 'hono/logger';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { auth } from './lib/auth';
+import { ServiceError } from './lib/errors';
 import { requireRole } from './lib/rbac';
 import { authRoutes } from './routes/auth';
 import { healthRoutes } from './routes/health';
 
 const app = new Hono();
+
+// Map typed service errors (INV-14) to their HTTP status + JSON body. A
+// `throw new ConflictError(state)` becomes a 409 `{ current_state }`; other
+// service errors (404/422/428) serialise via their own `toResponse()`.
+app.onError((err, c) => {
+  if (err instanceof ServiceError) {
+    return c.json(err.toResponse(), err.status as ContentfulStatusCode);
+  }
+  console.error(err);
+  return c.json({ error: 'Internal Server Error' }, 500);
+});
 
 app.use('*', logger());
 app.use('*', async (c, next) => {
