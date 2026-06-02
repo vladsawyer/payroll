@@ -3,6 +3,10 @@ import {
   accountSchema,
   approveReimbursementInput,
   createReimbursementInput,
+  docTaskCuratorPatchSchema,
+  docTaskReadyEnum,
+  docTaskSelectSchema,
+  docTaskStatusEnum,
   monthlyEntrySelectSchema,
   paymentSplitInsertSchema,
   paymentSplitPatchSchema,
@@ -528,5 +532,60 @@ describe('uwx contract: ProjectReimbursementsSummary', () => {
       totals: { ready: { count: 1, amountByCurrency: { RUB: '1.0000' } } },
     };
     expect(projectReimbursementsSummarySchema.safeParse(readyKey).success).toBe(false);
+  });
+});
+
+// ============================================================================
+// payroll-icw / payroll-58y section F — doc_tasks Zod contract
+// ============================================================================
+
+describe('icw F35: docTaskCuratorPatchSchema', () => {
+  test('accepts { task }, { docReady }, both; rejects { status } and bogus docReady', () => {
+    expect(docTaskCuratorPatchSchema.safeParse({ task: 'подготовить акт' }).success).toBe(true);
+    expect(docTaskCuratorPatchSchema.safeParse({ docReady: 'ready' }).success).toBe(true);
+    expect(docTaskCuratorPatchSchema.safeParse({ task: 'акт', docReady: 'ready' }).success).toBe(
+      true
+    );
+    // empty patch is allowed (server rejects no-op separately if needed)
+    expect(docTaskCuratorPatchSchema.safeParse({}).success).toBe(true);
+    // status is DocRole-only — must be rejected by .strict()
+    expect(docTaskCuratorPatchSchema.safeParse({ status: 'done' }).success).toBe(false);
+    expect(docTaskCuratorPatchSchema.safeParse({ docReady: 'bogus' }).success).toBe(false);
+    // edo fields never curator-writable
+    expect(docTaskCuratorPatchSchema.safeParse({ edoSigned: true }).success).toBe(false);
+  });
+});
+
+describe('icw F36: docTaskReadyEnum / docTaskStatusEnum', () => {
+  test('parse exactly their members and reject others', () => {
+    expect(docTaskReadyEnum.safeParse('not_ready').success).toBe(true);
+    expect(docTaskReadyEnum.safeParse('ready').success).toBe(true);
+    expect(docTaskReadyEnum.safeParse('done').success).toBe(false);
+    expect(docTaskStatusEnum.safeParse('pending').success).toBe(true);
+    expect(docTaskStatusEnum.safeParse('done').success).toBe(true);
+    expect(docTaskStatusEnum.safeParse('ready').success).toBe(false);
+  });
+});
+
+describe('icw F37: docTaskSelectSchema (camelCase row incl. edo fields)', () => {
+  test('parses a full row; edoSignedAt nullable', () => {
+    const row = {
+      id: 'dt1',
+      month: '2026-06-01',
+      curatorUserId: 'u1',
+      devId: 'd1',
+      task: 'акт №1',
+      docReady: 'ready',
+      status: 'done',
+      edoSigned: true,
+      edoSignedAt: '2026-06-15',
+      version: 2,
+      createdAt: '2026-06-01T00:00:00.000Z',
+      updatedAt: '2026-06-15T00:00:00.000Z',
+      updatedBy: 'u2',
+    };
+    expect(docTaskSelectSchema.safeParse(row).success).toBe(true);
+    expect(docTaskSelectSchema.safeParse({ ...row, edoSignedAt: null }).success).toBe(true);
+    expect(docTaskSelectSchema.safeParse({ ...row, task: null }).success).toBe(true);
   });
 });

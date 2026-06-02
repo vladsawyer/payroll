@@ -51,25 +51,21 @@ async function seedMasters() {
     .insert(clients)
     .values({ id: clientId, name: 'C', curatorUserId: curatorA.id, updatedBy: curatorA.id });
   projectId = crypto.randomUUID();
-  await db
-    .insert(projects)
-    .values({
-      id: projectId,
-      clientId,
-      curatorUserId: curatorA.id,
-      name: 'P',
-      updatedBy: curatorA.id,
-    });
+  await db.insert(projects).values({
+    id: projectId,
+    clientId,
+    curatorUserId: curatorA.id,
+    name: 'P',
+    updatedBy: curatorA.id,
+  });
   projectQId = crypto.randomUUID();
-  await db
-    .insert(projects)
-    .values({
-      id: projectQId,
-      clientId,
-      curatorUserId: curatorA.id,
-      name: 'Q',
-      updatedBy: curatorA.id,
-    });
+  await db.insert(projects).values({
+    id: projectQId,
+    clientId,
+    curatorUserId: curatorA.id,
+    name: 'Q',
+    updatedBy: curatorA.id,
+  });
   devId = crypto.randomUUID();
   await db.insert(developers).values({ id: devId, name: 'D', updatedBy: curatorA.id });
 }

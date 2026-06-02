@@ -4,6 +4,7 @@ import { NotFoundError, ValidationError } from '../../lib/errors';
 import type { DbHandle } from '../../lib/guards';
 import { compoundGuardUpdate } from '../../lib/guards';
 import type { Tx } from '../../lib/tx';
+import { ensureDocTaskForPaid } from '../doc-tasks/autoCreate';
 import { getBlockedReason, isRatesReady } from './guards';
 import { lookupTransition } from './transitions';
 
@@ -79,6 +80,12 @@ export async function changeEntryStatus(
     return runReset(handle, entry, { entryId, from, expectedVersion, set, userId });
   }
 
+  // E11 (payment_ready → paid): auto-create the closing-docs task for a paid RUB
+  // payout (F-27), atomically with the paid write (same txn).
+  if (transition.sideEffect === 'create_doc_task') {
+    return runCreateDocTask(handle, entry, { entryId, from, expectedVersion, set, userId });
+  }
+
   const updated = (await compoundGuardUpdate(
     handle,
     monthlyEntries,
@@ -132,6 +139,44 @@ async function runReset(
           eq(docTasks.devId, entry.devId)
         )
       );
+    return updated;
+  };
+  return (handle as unknown as Tx).transaction(run);
+}
+
+/**
+ * E11: compound-guard the entry → `paid` AND auto-create the closing-docs task
+ * for a paid RUB payout in ONE txn (F-27). The currency check + idempotent
+ * upsert live in `ensureDocTaskForPaid`; non-RUB is a no-op there. If either the
+ * paid write or the task insert throws, the whole txn rolls back (no
+ * paid-without-task, no task-without-paid).
+ */
+async function runCreateDocTask(
+  handle: DbHandle,
+  entry: MonthlyEntryRow,
+  args: {
+    entryId: string;
+    from: string;
+    expectedVersion: number;
+    set: Record<string, unknown>;
+    userId: string;
+  }
+): Promise<MonthlyEntryRow> {
+  const { entryId, from, expectedVersion, set, userId } = args;
+  const run = async (tx: Tx): Promise<MonthlyEntryRow> => {
+    const updated = (await compoundGuardUpdate(
+      tx as unknown as DbHandle,
+      monthlyEntries,
+      {
+        id: entryId,
+        expectedFrom: from,
+        expectedVersion,
+        statusColumn: monthlyEntries.paymentStatus,
+        set,
+      },
+      userId
+    )) as MonthlyEntryRow;
+    await ensureDocTaskForPaid(tx as unknown as DbHandle, entry);
     return updated;
   };
   return (handle as unknown as Tx).transaction(run);

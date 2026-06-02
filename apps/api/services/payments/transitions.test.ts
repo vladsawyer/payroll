@@ -19,7 +19,7 @@ type Row = {
   to: string;
   actor: 'curator' | 'fd';
   guard?: 'rates' | 'blocked_reason' | 'defer';
-  sideEffect?: 'clear_defer' | 'reset_doc_tasks';
+  sideEffect?: 'clear_defer' | 'reset_doc_tasks' | 'create_doc_task';
 };
 
 const MATRIX: Row[] = [
@@ -33,7 +33,15 @@ const MATRIX: Row[] = [
   { e: 'E8', from: 'deferred', to: 'ready', actor: 'fd' },
   { e: 'E9', from: 'deferred', to: 'payment_ready', actor: 'fd', guard: 'blocked_reason' },
   { e: 'E10', from: 'payment_ready', to: 'ready', actor: 'fd' },
-  { e: 'E11', from: 'payment_ready', to: 'paid', actor: 'fd', guard: 'blocked_reason' },
+  {
+    e: 'E11',
+    from: 'payment_ready',
+    to: 'paid',
+    actor: 'fd',
+    guard: 'blocked_reason',
+    // F-27 (payroll-icw): auto-create the closing-docs task for a paid RUB payout.
+    sideEffect: 'create_doc_task',
+  },
   { e: 'E12', from: 'paid', to: 'payment_ready', actor: 'fd', sideEffect: 'reset_doc_tasks' },
 ];
 

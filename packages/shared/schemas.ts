@@ -907,6 +907,22 @@ export const docTaskInsertSchema = makeInsert(
 );
 export const docTaskPatchSchema = docTaskInsertSchema.partial();
 
+/**
+ * Curator write-path body (payroll-icw / F-27): the curator may set the free-text
+ * `task` and toggle `docReady` ONLY. `status` (DocRole's form-docs) and the edo
+ * fields are NEVER curator-writable — `.strict()` rejects them. The
+ * non-empty-task-before-`ready` rule (UR-27/G-03) is a server-side domain check
+ * (422), not encoded here, because it may depend on the stored value.
+ */
+export const docTaskCuratorPatchSchema = z
+  .object({
+    task: z.string().nullable(),
+    docReady: docTaskReadyEnum,
+  })
+  .partial()
+  .strict();
+export type DocTaskCuratorPatch = z.infer<typeof docTaskCuratorPatchSchema>;
+
 export const paymentSplitSelectSchema = z.object({
   id,
   month: isoDate,

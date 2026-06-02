@@ -13,7 +13,7 @@ import type { UserRole } from '../../lib/rbac';
 export type TransitionActor = Extract<UserRole, 'curator' | 'fd'>;
 export type EntryStatus = 'not_ready' | 'ready' | 'deferred' | 'payment_ready' | 'paid';
 export type TransitionGuard = 'rates' | 'blocked_reason' | 'defer';
-export type TransitionSideEffect = 'clear_defer' | 'reset_doc_tasks';
+export type TransitionSideEffect = 'clear_defer' | 'reset_doc_tasks' | 'create_doc_task';
 
 export type EntryTransition = {
   /** Reference id (E1..E12) for traceability against §G-19.A. */
@@ -38,7 +38,16 @@ export const ENTRY_TRANSITIONS: readonly EntryTransition[] = [
   { e: 'E8', from: 'deferred', to: 'ready', actor: 'fd' },
   { e: 'E9', from: 'deferred', to: 'payment_ready', actor: 'fd', guard: 'blocked_reason' },
   { e: 'E10', from: 'payment_ready', to: 'ready', actor: 'fd' },
-  { e: 'E11', from: 'payment_ready', to: 'paid', actor: 'fd', guard: 'blocked_reason' },
+  {
+    e: 'E11',
+    from: 'payment_ready',
+    to: 'paid',
+    actor: 'fd',
+    guard: 'blocked_reason',
+    // F-27 (payroll-icw): auto-create the closing-docs task for a paid RUB
+    // payout, atomically with the paid write (same txn).
+    sideEffect: 'create_doc_task',
+  },
   { e: 'E12', from: 'paid', to: 'payment_ready', actor: 'fd', sideEffect: 'reset_doc_tasks' },
 ] as const;
 

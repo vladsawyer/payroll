@@ -339,6 +339,10 @@ export type SeedDocTaskOpts = {
   month?: string;
   status?: 'pending' | 'done';
   edoSigned?: boolean;
+  edoSignedAt?: string | null;
+  task?: string | null;
+  docReady?: 'not_ready' | 'ready';
+  version?: number;
 };
 
 /** Insert a doc_tasks row for (month, curator_user_id, dev_id). Returns its id. */
@@ -349,6 +353,10 @@ export async function seedDocTask(opts: SeedDocTaskOpts): Promise<string> {
     month = '2026-06-01',
     status = 'pending',
     edoSigned = false,
+    edoSignedAt = null,
+    task = null,
+    docReady = 'not_ready',
+    version = 1,
   } = opts;
   const id = crypto.randomUUID();
   await db.insert(docTasks).values({
@@ -356,8 +364,12 @@ export async function seedDocTask(opts: SeedDocTaskOpts): Promise<string> {
     month,
     curatorUserId,
     devId,
+    task,
+    docReady,
     status,
     edoSigned,
+    edoSignedAt,
+    version,
     updatedBy: curatorUserId,
   });
   return id;

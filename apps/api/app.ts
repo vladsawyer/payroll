@@ -11,6 +11,7 @@ import { clientRoutes } from './routes/clients';
 import { contractorRoutes } from './routes/contractors';
 import { dashboardRoutes } from './routes/dashboard';
 import { developerRoutes } from './routes/developers';
+import { docTaskRoutes } from './routes/doc-tasks';
 import { healthRoutes } from './routes/health';
 import { notificationRoutes } from './routes/notifications';
 import { paymentsRoutes } from './routes/payments';
@@ -132,6 +133,16 @@ apiRoutes.route('/reimbursements', reimbursementRoutes);
 // separate-mount workaround as /cbr-currencies vs /rates/:month. Final path:
 // /api/v1/reimbursement-projects/:projectId.
 apiRoutes.route('/reimbursement-projects', reimbursementProjectRoutes);
+
+// Closing-docs + declarative EDO — doc_tasks list/curator-write/form-docs
+// (F-27 payroll-icw) + sign-edo (F-28 payroll-58y). Curator own-scoped reads/
+// writes (G-01); DocRole/FD audit-read all; form-docs/sign-edo are DocRole-only.
+// Mounted standalone (like /assignments, /payments, /reimbursements) to keep the
+// accumulated Hono RPC type within the TS serializer limit (TS7056); the web app
+// calls it via the typed `apiFetch` client. The `:id` position-1 param name
+// matches the other param mounts so RegExpRouter does not throw
+// UnsupportedPathError (which would shadow /auth/**). Mounted AFTER /auth.
+apiRoutes.route('/doc-tasks', docTaskRoutes);
 
 app.use('/assets/*', serveStatic({ root: '/app/_static' }));
 app.get('/', serveStatic({ path: '/app/_static/index.html' }));
