@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight, Inbox, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { CalcBreakdownDialog } from '@/components/payments/calc-breakdown-dialog';
@@ -26,7 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useSession } from '@/lib/auth-client';
+import { getSession, useSession } from '@/lib/auth-client';
 import { type EntryRow, usePayments, useUpdateEntry } from '@/lib/payments/api';
 import {
   currentMonthKey,
@@ -49,6 +49,14 @@ export const Route = createFileRoute('/__authenticated/payments')({
   validateSearch: (search: Record<string, unknown>): Search => ({
     month: typeof search.month === 'string' ? search.month : currentMonthKey(),
   }),
+  beforeLoad: async ({ search }) => {
+    // FD reads the all-curators payout summary, not the curator entries list
+    // (the GET /payments role-branch returns the summary shape for FD, payroll-2pp).
+    const session = await getSession();
+    if (session.data?.user?.role === 'fd') {
+      throw redirect({ to: '/payments/summary', search: { month: search.month } });
+    }
+  },
   component: PaymentsPage,
 });
 

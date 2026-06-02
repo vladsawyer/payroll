@@ -7,6 +7,9 @@ import {
   normalizeMonthToFirst,
   reserveLineSchema,
   reserveSchema,
+  splitCreateSchema,
+  splitsQuerySchema,
+  splitUpdateSchema,
   statusChangeSchema,
 } from './payments';
 
@@ -136,6 +139,69 @@ describe('reserveSchema — incoming/outgoing lines', () => {
   test('reserveSchema parses { incoming, outgoing }', () => {
     expect(reserveSchema.safeParse({ incoming: [line], outgoing: [] }).success).toBe(true);
     expect(reserveSchema.safeParse({ incoming: [], outgoing: [] }).success).toBe(true);
+  });
+});
+
+// ---- 1uy: PaymentSplit request schemas (F-19) -----------------------------
+
+describe('splitCreateSchema — POST body (month/devId come from path)', () => {
+  const valid = {
+    contractorId: 'c1',
+    performerId: 'p1',
+    amount: '500.00',
+    currency: 'USD',
+    payDate: null,
+  };
+  test('1. accepts a valid body; month/devId NOT in the body schema', () => {
+    expect(splitCreateSchema.safeParse(valid).success).toBe(true);
+    // month / devId are path/query, never the body — strict rejects them.
+    expect(splitCreateSchema.safeParse({ ...valid, month: '2026-06' }).success).toBe(false);
+    expect(splitCreateSchema.safeParse({ ...valid, devId: 'd1' }).success).toBe(false);
+    // payDate optional
+    const { payDate: _omit, ...noDate } = valid;
+    expect(splitCreateSchema.safeParse(noDate).success).toBe(true);
+    // payDate may be an iso date
+    expect(splitCreateSchema.safeParse({ ...valid, payDate: '2026-06-10' }).success).toBe(true);
+  });
+
+  test('2. amount must be a positive string-decimal (money rule, >0)', () => {
+    expect(splitCreateSchema.safeParse({ ...valid, amount: '0' }).success).toBe(false);
+    expect(splitCreateSchema.safeParse({ ...valid, amount: '-5.00' }).success).toBe(false);
+    expect(splitCreateSchema.safeParse({ ...valid, amount: 'abc' }).success).toBe(false);
+    // number rejected (string-decimal discipline)
+    expect(splitCreateSchema.safeParse({ ...valid, amount: 500 }).success).toBe(false);
+  });
+
+  test('3. currency must be 3 chars', () => {
+    expect(splitCreateSchema.safeParse({ ...valid, currency: 'US' }).success).toBe(false);
+    expect(splitCreateSchema.safeParse({ ...valid, currency: 'USDD' }).success).toBe(false);
+  });
+});
+
+describe('splitUpdateSchema — PATCH body (S7/INV-17 deferred rejected)', () => {
+  test('accepts field edits + status transition with expectedFrom/version', () => {
+    expect(splitUpdateSchema.safeParse({ amount: '600.00' }).success).toBe(true);
+    expect(splitUpdateSchema.safeParse({ currency: 'EUR' }).success).toBe(true);
+    expect(splitUpdateSchema.safeParse({ payDate: null }).success).toBe(true);
+    expect(
+      splitUpdateSchema.safeParse({ status: 'ready', expectedFrom: 'not_ready', version: 1 }).success
+    ).toBe(true);
+  });
+
+  test('4. S7/INV-17: status:"deferred" is rejected (not in the 4-value enum)', () => {
+    expect(splitUpdateSchema.safeParse({ status: 'deferred' }).success).toBe(false);
+    expect(
+      splitUpdateSchema.safeParse({ status: 'deferred', expectedFrom: 'ready', version: 1 }).success
+    ).toBe(false);
+  });
+});
+
+describe('splitsQuerySchema — { month: YYYY-MM }', () => {
+  test('5. accepts YYYY-MM; rejects YYYY-M / a full date', () => {
+    expect(splitsQuerySchema.safeParse({ month: '2026-06' }).success).toBe(true);
+    expect(splitsQuerySchema.safeParse({ month: '2026-6' }).success).toBe(false);
+    expect(splitsQuerySchema.safeParse({ month: '2026-06-01' }).success).toBe(false);
+    expect(splitsQuerySchema.safeParse({}).success).toBe(false);
   });
 });
 

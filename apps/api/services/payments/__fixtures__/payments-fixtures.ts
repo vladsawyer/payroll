@@ -8,6 +8,7 @@ import {
   docTasks,
   monthlyEntries,
   paymentSplits,
+  performerContracts,
   performers,
   projects,
   projectTeamMembers,
@@ -305,6 +306,29 @@ export async function seedSplit(opts: SeedSplitOpts): Promise<string> {
     amount,
     currency,
     status,
+  });
+  return id;
+}
+
+export type SeedContractOpts = {
+  graph: GraphIds;
+  jurisdiction?: 'RU' | 'US';
+  contractExists?: boolean;
+};
+
+/**
+ * Insert a performer_contracts row for the graph's (performer, contractor) pair
+ * (INV-12). Default RU jurisdiction + contract_exists=true (the "savable" case).
+ */
+export async function seedContract(opts: SeedContractOpts): Promise<string> {
+  const { graph, jurisdiction = 'RU', contractExists = true } = opts;
+  const id = crypto.randomUUID();
+  await db.insert(performerContracts).values({
+    id,
+    performerId: graph.performerId,
+    contractorId: graph.contractorId,
+    jurisdiction,
+    contractExists,
   });
   return id;
 }

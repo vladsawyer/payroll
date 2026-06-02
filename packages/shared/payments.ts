@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { roleEnum } from './enums';
-import { isoDate, monthKey } from './primitives';
+import { paymentSplitStatusEnum, roleEnum } from './enums';
+import { currencyCode, isoDate, money, monthKey } from './primitives';
 
 /**
  * Payments feature schemas — epic payroll-b7w (F-16/F-17/F-18/F-21).
@@ -104,6 +104,53 @@ export const reserveSchema = z.object({
   outgoing: z.array(reserveLineSchema),
 });
 export type Reserve = z.infer<typeof reserveSchema>;
+
+/* ---- F-19 (1uy) — PaymentSplits FD R/W ----------------------------------- */
+
+/**
+ * A positive money string-decimal (amount > 0). Reuses the `money` codec (4 dp,
+ * string only — INV-41) and adds the `>0` rule the split create/edit needs.
+ */
+const positiveMoney = money.refine((v) => Number(v) > 0, 'amount must be > 0');
+
+/**
+ * POST /payments/:devId/splits body. `month` + `devId` come from path/query, so
+ * they are DELIBERATELY absent from the body (`.strict()` rejects them). `amount`
+ * is a positive string-decimal; `payDate` is a nullable ISO date.
+ */
+export const splitCreateSchema = z
+  .object({
+    contractorId: z.string().min(1),
+    performerId: z.string().min(1),
+    amount: positiveMoney,
+    currency: currencyCode,
+    payDate: isoDate.nullable().optional(),
+  })
+  .strict();
+export type SplitCreate = z.infer<typeof splitCreateSchema>;
+
+/**
+ * PATCH /payments/splits/:splitId body. A field edit (amount/currency/payDate)
+ * and a status transition (status + compound-guard `expectedFrom`/`version`) may
+ * share one handler. `status` uses the 4-value `paymentSplitStatusEnum` —
+ * `deferred` is absent, so `{status:'deferred'}` fails Zod with 422 BEFORE any
+ * DB write (S7 / INV-17).
+ */
+export const splitUpdateSchema = z
+  .object({
+    amount: positiveMoney.optional(),
+    currency: currencyCode.optional(),
+    payDate: isoDate.nullable().optional(),
+    status: paymentSplitStatusEnum.optional(),
+    expectedFrom: paymentSplitStatusEnum.optional(),
+    version: z.number().int().nonnegative().optional(),
+  })
+  .strict();
+export type SplitUpdate = z.infer<typeof splitUpdateSchema>;
+
+/** GET/POST/DELETE /payments/:devId/splits query — { month: YYYY-MM }. */
+export const splitsQuerySchema = z.object({ month: monthKey }).strict();
+export type SplitsQuery = z.infer<typeof splitsQuerySchema>;
 
 /* ---- F-21 (2l5) ---------------------------------------------------------- */
 
