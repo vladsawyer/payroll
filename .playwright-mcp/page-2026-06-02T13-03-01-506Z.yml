@@ -1,0 +1,53 @@
+- generic [ref=e3]:
+  - main [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e8]:
+        - link "Payroll Inc" [ref=e10] [cursor=pointer]:
+          - /url: /doc-tasks
+          - generic [ref=e11]: P
+          - generic [ref=e12]: Payroll Inc
+        - generic [ref=e14]:
+          - generic [ref=e15]: Документы
+          - list [ref=e17]:
+            - listitem [ref=e18]:
+              - link "Закрывающие" [ref=e19] [cursor=pointer]:
+                - /url: /doc-tasks
+                - img [ref=e20]
+                - generic [ref=e24]: Закрывающие
+            - listitem [ref=e25]:
+              - link "Исполнители" [ref=e26] [cursor=pointer]:
+                - /url: /performers
+                - img [ref=e27]
+                - generic [ref=e31]: Исполнители
+            - listitem [ref=e32]:
+              - link "Плательщики" [ref=e33] [cursor=pointer]:
+                - /url: /contractors
+                - img [ref=e34]
+                - generic [ref=e38]: Плательщики
+        - generic [ref=e40]:
+          - generic [ref=e42]: U
+          - paragraph [ref=e44]: Пользователь
+        - button "Toggle Sidebar" [ref=e45]
+      - main [ref=e46]:
+        - generic [ref=e47]:
+          - button "Toggle Sidebar" [ref=e48]:
+            - img
+            - generic [ref=e49]: Toggle Sidebar
+          - generic [ref=e50]:
+            - button "Уведомления" [ref=e51]:
+              - img
+            - button "Toggle theme" [ref=e52]:
+              - img
+              - generic [ref=e53]: Toggle theme
+            - button "U" [ref=e54]:
+              - generic [ref=e56]: U
+        - generic [ref=e58]:
+          - generic [ref=e59]:
+            - generic [ref=e60]:
+              - heading "Закрывающие документы" [level=1] [ref=e61]
+              - paragraph [ref=e62]: Аудит по всем кураторам
+            - combobox [ref=e63]:
+              - generic: Июнь 2026 г.
+              - img
+          - generic [ref=e66]: Все задачи по документам
+  - region "Notifications alt+T"

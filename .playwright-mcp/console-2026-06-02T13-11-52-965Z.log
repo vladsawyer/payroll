@@ -1,0 +1,14 @@
+[      89ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=21929f98:20102
+[  565014ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/src/routes/__authenticated/clients.tsx?t=1780406477977:0
+[  565014ms] [ERROR] [vite] Failed to reload /src/routes/__authenticated/clients.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://localhost:5173/@vite/client:808
+[  565038ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/src/routes/__authenticated/projects.tsx?t=1780406477979:0
+[  565038ms] [ERROR] [vite] Failed to reload /src/routes/__authenticated/projects.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://localhost:5173/@vite/client:808
+[  565059ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/src/routes/__authenticated/performers.tsx?t=1780406477981:0
+[  565059ms] [ERROR] [vite] Failed to reload /src/routes/__authenticated/performers.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://localhost:5173/@vite/client:808
+[  565060ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/src/routes/__authenticated/payments.tsx?t=1780406477983:0
+[  565060ms] [ERROR] [vite] Failed to reload /src/routes/__authenticated/payments.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://localhost:5173/@vite/client:808
+[  565184ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=21929f98:20102
+[  670398ms] [ERROR] [vite] ReferenceError: CalendarClock is not defined
+    at http://localhost:5173/src/lib/nav.ts?t=1780406583344:30:47 @ http://localhost:5173/@vite/client:808
+[  670398ms] [ERROR] [vite] Failed to reload /src/components/app-sidebar.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://localhost:5173/@vite/client:808
+[ 1140002ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bdf9b3e9:20102

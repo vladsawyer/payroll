@@ -1,0 +1,117 @@
+- generic:
+  - generic:
+    - generic:
+      - main:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - link:
+                    - /url: /payments
+                    - generic: P
+                    - generic: Payroll Inc
+                - generic:
+                  - generic:
+                    - generic: Управление
+                    - generic:
+                      - list:
+                        - listitem:
+                          - link:
+                            - /url: /payments
+                            - img
+                            - generic: Выплаты
+                        - listitem:
+                          - link:
+                            - /url: /projects
+                            - img
+                            - generic: Проекты
+                        - listitem:
+                          - link:
+                            - /url: /assignments
+                            - img
+                            - generic: Настройка
+                        - listitem:
+                          - link:
+                            - /url: /doc-tasks
+                            - img
+                            - generic: Документы
+                        - listitem:
+                          - link:
+                            - /url: /reimbursements
+                            - img
+                            - generic: Возмещения
+                        - listitem:
+                          - link:
+                            - /url: /timesheet
+                            - img
+                            - generic: Таймшит
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: К
+                    - generic:
+                      - paragraph: Куратор
+                      - paragraph: curator@payroll.local
+                - button
+          - main:
+            - generic:
+              - button:
+                - img
+                - generic: Toggle Sidebar
+              - generic:
+                - button:
+                  - img
+                - button:
+                  - img
+                  - generic: Toggle theme
+                - button:
+                  - generic:
+                    - generic: К
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - heading [level=1]: Проекты
+                    - paragraph: Видны всем кураторам
+                  - generic:
+                    - button:
+                      - img
+                      - text: Добавить проект
+                - generic:
+                  - combobox:
+                    - generic: Все заказчики
+                    - img
+                - generic:
+                  - generic:
+                    - img
+                  - paragraph: Пока нет проектов
+                  - generic:
+                    - button:
+                      - img
+                      - text: Добавить проект
+      - region "Notifications alt+T"
+  - dialog "Новый проект" [ref=e120]:
+    - heading "Новый проект" [level=2] [ref=e122]
+    - generic [ref=e123]:
+      - generic [ref=e124]:
+        - generic [ref=e125]: Заказчик
+        - combobox [active] [ref=e126]:
+          - generic: Выберите заказчика
+          - img
+        - combobox [ref=e127]
+      - generic [ref=e128]:
+        - generic [ref=e129]: Название
+        - textbox "Название" [ref=e130]
+      - generic [ref=e131]:
+        - generic [ref=e132]: Описание
+        - textbox "Описание" [ref=e133]
+      - generic [ref=e134]:
+        - generic [ref=e135]: Подпроекты
+        - textbox "Backend, Frontend…" [ref=e137]
+      - generic [ref=e138]:
+        - button "Отмена" [ref=e139]
+        - button "Сохранить" [disabled]
+    - button "Close" [ref=e140]:
+      - img
+      - generic [ref=e141]: Close

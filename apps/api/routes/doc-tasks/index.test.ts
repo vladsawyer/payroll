@@ -60,14 +60,12 @@ async function seedTask(opts: {
     updatedBy: opts.curatorUserId,
   });
   const clientId = crypto.randomUUID();
-  await db
-    .insert(clients)
-    .values({
-      id: clientId,
-      name: 'C',
-      curatorUserId: opts.curatorUserId,
-      updatedBy: opts.curatorUserId,
-    });
+  await db.insert(clients).values({
+    id: clientId,
+    name: 'C',
+    curatorUserId: opts.curatorUserId,
+    updatedBy: opts.curatorUserId,
+  });
   const projectId = crypto.randomUUID();
   await db.insert(projects).values({
     id: projectId,

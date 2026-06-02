@@ -45,7 +45,7 @@ import {
 
 type Search = { month: string };
 
-export const Route = createFileRoute('/__authenticated/payments')({
+export const Route = createFileRoute('/__authenticated/payments/')({
   validateSearch: (search: Record<string, unknown>): Search => ({
     month: typeof search.month === 'string' ? search.month : currentMonthKey(),
   }),

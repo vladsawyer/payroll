@@ -1,0 +1,81 @@
+- generic:
+  - generic:
+    - generic:
+      - main:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - link:
+                    - /url: /doc-tasks
+                    - generic: P
+                    - generic: Payroll Inc
+                - generic:
+                  - generic:
+                    - generic: Документы
+                    - generic:
+                      - list:
+                        - listitem:
+                          - link:
+                            - /url: /doc-tasks
+                            - img
+                            - generic: Закрывающие
+                        - listitem:
+                          - link:
+                            - /url: /performers
+                            - img
+                            - generic: Исполнители
+                        - listitem:
+                          - link:
+                            - /url: /contractors
+                            - img
+                            - generic: Плательщики
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Д
+                    - generic:
+                      - paragraph: Документовед
+                      - paragraph: docrole@payroll.local
+                - button
+          - main:
+            - generic:
+              - button:
+                - img
+                - generic: Toggle Sidebar
+              - generic:
+                - button:
+                  - img
+                - button:
+                  - img
+                  - generic: Toggle theme
+                - button [expanded]:
+                  - generic:
+                    - generic: Д
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - heading [level=1]: Закрывающие документы
+                    - paragraph: Аудит по всем кураторам
+                  - combobox:
+                    - generic: Июнь 2026 г.
+                    - img
+                - generic:
+                  - generic:
+                    - generic: Все задачи по документам
+                  - generic:
+                    - generic:
+                      - img
+                      - paragraph: Нет задач по документам за Июнь 2026 г.
+                      - paragraph: Кураторы ещё не завели задачи
+      - region "Notifications alt+T"
+  - menu "Д" [active] [ref=e81]:
+    - generic [ref=e83]:
+      - paragraph [ref=e84]: Документовед
+      - paragraph [ref=e85]: docrole@payroll.local
+    - separator [ref=e86]
+    - menuitem "Выйти" [ref=e87]:
+      - img
+      - generic [ref=e88]: Выйти

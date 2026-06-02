@@ -35,7 +35,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ApiError } from '@/lib/api';
 import { type Performer, useDeletePerformer, usePerformers } from '@/lib/api/performers';
 
-export const Route = createFileRoute('/__authenticated/performers')({
+export const Route = createFileRoute('/__authenticated/performers/')({
   component: PerformersPage,
 });
 

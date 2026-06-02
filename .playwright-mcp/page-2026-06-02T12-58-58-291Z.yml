@@ -1,0 +1,87 @@
+- generic [ref=e3]:
+  - main [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e8]:
+        - link "Payroll Inc" [ref=e10] [cursor=pointer]:
+          - /url: /payments
+          - generic [ref=e11]: P
+          - generic [ref=e12]: Payroll Inc
+        - generic [ref=e14]:
+          - generic [ref=e15]: Управление
+          - list [ref=e17]:
+            - listitem [ref=e18]:
+              - link "Выплаты" [ref=e19] [cursor=pointer]:
+                - /url: /payments
+                - img [ref=e20]
+                - generic [ref=e23]: Выплаты
+            - listitem [ref=e24]:
+              - link "Проекты" [ref=e25] [cursor=pointer]:
+                - /url: /projects
+                - img [ref=e26]
+                - generic [ref=e28]: Проекты
+            - listitem [ref=e29]:
+              - link "Настройка" [ref=e30] [cursor=pointer]:
+                - /url: /assignments
+                - img [ref=e31]
+                - generic [ref=e34]: Настройка
+            - listitem [ref=e35]:
+              - link "Документы" [ref=e36] [cursor=pointer]:
+                - /url: /doc-tasks
+                - img [ref=e37]
+                - generic [ref=e40]: Документы
+            - listitem [ref=e41]:
+              - link "Возмещения" [ref=e42] [cursor=pointer]:
+                - /url: /reimbursements
+                - img [ref=e43]
+                - generic [ref=e46]: Возмещения
+            - listitem [ref=e47]:
+              - link "Таймшит" [ref=e48] [cursor=pointer]:
+                - /url: /timesheet
+                - img [ref=e49]
+                - generic [ref=e53]: Таймшит
+        - generic [ref=e55]:
+          - generic [ref=e57]: К
+          - generic [ref=e58]:
+            - paragraph [ref=e59]: Куратор
+            - paragraph [ref=e60]: curator@payroll.local
+        - button "Toggle Sidebar" [ref=e61]
+      - main [ref=e62]:
+        - generic [ref=e63]:
+          - button "Toggle Sidebar" [ref=e64]:
+            - img
+            - generic [ref=e65]: Toggle Sidebar
+          - generic [ref=e66]:
+            - button "Уведомления" [ref=e67]:
+              - img
+            - button "Toggle theme" [ref=e68]:
+              - img
+              - generic [ref=e69]: Toggle theme
+            - button "К" [ref=e70]:
+              - generic [ref=e72]: К
+        - generic [ref=e74]:
+          - generic [ref=e75]:
+            - generic [ref=e76]:
+              - heading "Заказчики" [level=1] [ref=e77]
+              - paragraph [ref=e78]: Общий справочник, доступен всем кураторам
+            - button "Добавить заказчика" [ref=e80]:
+              - img
+              - text: Добавить заказчика
+          - table [ref=e83]:
+            - rowgroup [ref=e84]:
+              - row "Название Валюта по умолчанию Описание" [ref=e85]:
+                - columnheader "Название" [ref=e86]
+                - columnheader "Валюта по умолчанию" [ref=e87]
+                - columnheader "Описание" [ref=e88]
+                - columnheader [ref=e89]
+            - rowgroup [ref=e90]:
+              - row "Acme Corp USD Основной заказчик" [ref=e91]:
+                - cell "Acme Corp" [ref=e92]:
+                  - link "Acme Corp" [ref=e93] [cursor=pointer]:
+                    - /url: /clients/7706c128-aca4-40cb-a1b3-5f157d06e47f
+                - cell "USD" [ref=e94]:
+                  - generic [ref=e95]: USD
+                - cell "Основной заказчик" [ref=e96]
+                - cell [ref=e97]:
+                  - button [ref=e98]:
+                    - img
+  - region "Notifications alt+T"

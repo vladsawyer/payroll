@@ -44,7 +44,7 @@ import {
   listClients,
 } from '@/lib/api/clients';
 
-export const Route = createFileRoute('/__authenticated/clients')({
+export const Route = createFileRoute('/__authenticated/clients/')({
   component: ClientsPage,
 });
 

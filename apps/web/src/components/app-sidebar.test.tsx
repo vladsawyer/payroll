@@ -43,7 +43,7 @@ describe('AppSidebar nav rendering', () => {
     const menuItems = document.querySelectorAll('[data-sidebar="menu-item"]');
     expect(menuItems.length).toBe(6);
     expect(screen.getByText('Выплаты')).toBeInTheDocument();
-    expect(screen.getByText('Таймшит')).toBeInTheDocument();
+    expect(screen.getByText('Заказчики')).toBeInTheDocument();
     expect(screen.queryByText('Дашборд')).toBeNull();
   });
 
@@ -55,10 +55,13 @@ describe('AppSidebar nav rendering', () => {
     expect(screen.queryByText('Выплаты')).toBeNull();
   });
 
-  it('renders the docrole nav (3 items)', () => {
+  it('renders the docrole nav (4 items)', () => {
     renderSidebar('docrole', 'Док');
+    const menuItems = document.querySelectorAll('[data-sidebar="menu-item"]');
+    expect(menuItems.length).toBe(4);
     expect(screen.getByText('Закрывающие')).toBeInTheDocument();
     expect(screen.getByText('Исполнители')).toBeInTheDocument();
+    expect(screen.getByText('Разработчики')).toBeInTheDocument();
     expect(screen.getByText('Плательщики')).toBeInTheDocument();
     expect(screen.queryByText('Выплаты')).toBeNull();
   });

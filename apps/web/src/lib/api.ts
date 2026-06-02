@@ -26,10 +26,14 @@ export class ApiError extends Error {
 }
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // Spread `...init` FIRST, then set `headers` LAST so the merged object (the
+  // default `content-type: application/json` plus any caller headers like
+  // `If-Match`) is never clobbered by `init.headers`. Getting the order wrong
+  // drops `content-type`, sending json bodies as text/plain → server 422.
   const res = await fetch(`${BASE}${path}`, {
     credentials: 'include',
-    headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
     ...init,
+    headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
   });
   const text = await res.text();
   const body = text ? JSON.parse(text) : undefined;

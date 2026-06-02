@@ -1,33 +1,55 @@
 /**
  * Per-role nav model (payroll-cjl). Pure, exhaustive — no DOM. The `to` paths are
  * the REAL routes registered in routeTree.gen.ts (e.g. /payments/summary,
- * /admin/users) so the sidebar links resolve; `/timesheet` is the one nav target
- * whose route is a later epic, kept as a string `to` via the NavLink wrapper.
+ * /admin/users, /clients, /developers) so every sidebar link resolves to a
+ * non-404 page. There is no standalone «Таймшит» item — the timesheet grid is
+ * client-scoped and reached from a client card.
  *
- * Counts are pinned exactly (curator 6, fd 5, docrole 3) so adding/removing an
+ * Counts are pinned exactly (curator 6, fd 5, docrole 4) so adding/removing an
  * item is a conscious test edit.
  */
 import { describe, expect, it } from 'vitest';
 import { defaultLandingForRole, navForRole } from './nav';
+
+/**
+ * Every `to` a nav item points at, as it appears in routeTree.gen.ts fullPaths.
+ * Kept in sync by `nav resolves only to real routes` below so a dead href like
+ * the old `/timesheet` can never ship again.
+ */
+const REAL_ROUTES = new Set([
+  '/payments',
+  '/payments/summary',
+  '/clients',
+  '/projects',
+  '/assignments',
+  '/doc-tasks',
+  '/reimbursements',
+  '/dashboard',
+  '/rates',
+  '/admin/users',
+  '/performers',
+  '/developers',
+  '/contractors',
+]);
 
 describe('navForRole', () => {
   it('curator → exactly the 6 curator items, in order', () => {
     const items = navForRole('curator');
     expect(items.map((i) => i.to)).toEqual([
       '/payments',
+      '/clients',
       '/projects',
       '/assignments',
       '/doc-tasks',
       '/reimbursements',
-      '/timesheet',
     ]);
     expect(items.map((i) => i.label)).toEqual([
       'Выплаты',
+      'Заказчики',
       'Проекты',
       'Настройка',
       'Документы',
       'Возмещения',
-      'Таймшит',
     ]);
   });
 
@@ -49,16 +71,26 @@ describe('navForRole', () => {
     ]);
   });
 
-  it('docrole → exactly the 3 docrole items', () => {
+  it('docrole → exactly the 4 docrole items', () => {
     const items = navForRole('docrole');
-    expect(items.map((i) => i.to)).toEqual(['/doc-tasks', '/performers', '/contractors']);
-    expect(items.map((i) => i.label)).toEqual(['Закрывающие', 'Исполнители', 'Плательщики']);
+    expect(items.map((i) => i.to)).toEqual([
+      '/doc-tasks',
+      '/performers',
+      '/developers',
+      '/contractors',
+    ]);
+    expect(items.map((i) => i.label)).toEqual([
+      'Закрывающие',
+      'Исполнители',
+      'Разработчики',
+      'Плательщики',
+    ]);
   });
 
   it('role isolation — no cross-leak', () => {
     const fd = navForRole('fd').map((i) => i.to);
     const doc = navForRole('docrole').map((i) => i.to);
-    for (const curatorOnly of ['/payments', '/projects', '/timesheet', '/assignments']) {
+    for (const curatorOnly of ['/payments', '/projects', '/clients', '/assignments']) {
       expect(fd).not.toContain(curatorOnly);
       expect(doc).not.toContain(curatorOnly);
     }
@@ -83,6 +115,16 @@ describe('navForRole', () => {
     for (const role of ['curator', 'fd', 'docrole'] as const) {
       for (const item of navForRole(role)) {
         expect(item.icon).toBeDefined();
+      }
+    }
+  });
+
+  it('every nav href resolves to a real route — no dead links (payroll-aaw)', () => {
+    for (const role of ['curator', 'fd', 'docrole'] as const) {
+      for (const item of navForRole(role)) {
+        expect(REAL_ROUTES.has(item.to), `${item.to} (${item.label}) is not a real route`).toBe(
+          true
+        );
       }
     }
   });

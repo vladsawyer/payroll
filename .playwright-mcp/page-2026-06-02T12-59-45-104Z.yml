@@ -1,0 +1,60 @@
+- generic [ref=e3]:
+  - main [ref=e4]:
+    - generic [ref=e167]:
+      - generic [ref=e170]:
+        - link "Payroll Inc" [ref=e172] [cursor=pointer]:
+          - /url: /doc-tasks
+          - generic [ref=e173]: P
+          - generic [ref=e174]: Payroll Inc
+        - generic [ref=e176]:
+          - generic [ref=e177]: Документы
+          - list [ref=e179]:
+            - listitem [ref=e180]:
+              - link "Закрывающие" [ref=e181] [cursor=pointer]:
+                - /url: /doc-tasks
+                - img [ref=e182]
+                - generic [ref=e186]: Закрывающие
+            - listitem [ref=e187]:
+              - link "Исполнители" [ref=e188] [cursor=pointer]:
+                - /url: /performers
+                - img [ref=e189]
+                - generic [ref=e193]: Исполнители
+            - listitem [ref=e194]:
+              - link "Плательщики" [ref=e195] [cursor=pointer]:
+                - /url: /contractors
+                - img [ref=e196]
+                - generic [ref=e200]: Плательщики
+        - generic [ref=e202]:
+          - generic [ref=e204]: Д
+          - generic [ref=e205]:
+            - paragraph [ref=e206]: Документовед
+            - paragraph [ref=e207]: docrole@payroll.local
+        - button "Toggle Sidebar" [ref=e208]
+      - main [ref=e209]:
+        - generic [ref=e210]:
+          - button "Toggle Sidebar" [ref=e211]:
+            - img
+            - generic [ref=e212]: Toggle Sidebar
+          - generic [ref=e213]:
+            - button "Уведомления" [ref=e214]:
+              - img
+            - button "Toggle theme" [ref=e215]:
+              - img
+              - generic [ref=e216]: Toggle theme
+            - button "Д" [ref=e217]:
+              - generic [ref=e219]: Д
+        - generic [ref=e221]:
+          - generic [ref=e222]:
+            - generic [ref=e223]:
+              - heading "Закрывающие документы" [level=1] [ref=e224]
+              - paragraph [ref=e225]: Аудит по всем кураторам
+            - combobox [ref=e226]:
+              - generic: Июнь 2026 г.
+              - img
+          - generic [ref=e227]:
+            - generic [ref=e229]: Все задачи по документам
+            - generic [ref=e231]:
+              - img [ref=e232]
+              - paragraph [ref=e235]: Нет задач по документам за Июнь 2026 г.
+              - paragraph [ref=e236]: Кураторы ещё не завели задачи
+  - region "Notifications alt+T"

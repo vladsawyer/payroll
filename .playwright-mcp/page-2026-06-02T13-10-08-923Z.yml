@@ -1,0 +1,151 @@
+- generic:
+  - generic:
+    - generic:
+      - main:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - link:
+                    - /url: /dashboard
+                    - generic: P
+                    - generic: Payroll Inc
+                - generic:
+                  - generic:
+                    - generic: Финансы
+                    - generic:
+                      - list:
+                        - listitem:
+                          - link:
+                            - /url: /dashboard
+                            - img
+                            - generic: Дашборд
+                        - listitem:
+                          - link:
+                            - /url: /payments/summary
+                            - img
+                            - generic: Свод выплат
+                        - listitem:
+                          - link:
+                            - /url: /reimbursements
+                            - img
+                            - generic: Возмещения
+                        - listitem:
+                          - link:
+                            - /url: /rates
+                            - img
+                            - generic: Параметры
+                        - listitem:
+                          - link:
+                            - /url: /admin/users
+                            - img
+                            - generic: Пользователи
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Ф
+                    - generic:
+                      - paragraph: Финансовый директор
+                      - paragraph: fd@payroll.local
+                - button
+          - main:
+            - generic:
+              - button:
+                - img
+                - generic: Toggle Sidebar
+              - generic:
+                - button:
+                  - img
+                - button:
+                  - img
+                  - generic: Toggle theme
+                - button:
+                  - generic:
+                    - generic: Ф
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - heading [level=1]: Пользователи
+                    - paragraph: Управление доступом и ролями
+                  - button:
+                    - img
+                    - text: Пригласить пользователя
+                - generic:
+                  - generic:
+                    - table:
+                      - rowgroup:
+                        - row:
+                          - columnheader: Имя
+                          - columnheader: Email
+                          - columnheader: Роль
+                          - columnheader: Статус
+                          - columnheader: Действия
+                      - rowgroup:
+                        - row:
+                          - cell: Куратор
+                          - cell: curator@payroll.local
+                          - cell:
+                            - combobox:
+                              - generic: Куратор
+                              - img
+                          - cell:
+                            - generic: Активен
+                          - cell:
+                            - button:
+                              - img
+                        - row:
+                          - cell: Финансовый директор
+                          - cell: fd@payroll.local
+                          - cell:
+                            - combobox [disabled]:
+                              - generic: Финансовый директор
+                              - img
+                          - cell:
+                            - generic: Активен
+                          - cell:
+                            - button [disabled]:
+                              - img
+                        - row:
+                          - cell: Документовед
+                          - cell: docrole@payroll.local
+                          - cell:
+                            - combobox:
+                              - generic: Документовед
+                              - img
+                          - cell:
+                            - generic: Активен
+                          - cell:
+                            - button:
+                              - img
+      - region "Notifications alt+T"
+  - dialog:
+    - generic:
+      - heading [level=2]: Пригласить пользователя
+      - paragraph: Отправим ссылку-приглашение на email. Срок действия — 7 дней.
+    - generic:
+      - generic:
+        - generic: Email
+        - textbox:
+          - /placeholder: email@example.com
+          - text: newcurator@payroll.local
+      - generic:
+        - generic: Роль
+        - combobox [expanded]:
+          - generic: Выберите роль
+          - img
+        - combobox
+      - generic:
+        - button: Отмена
+        - button: Отправить приглашение
+    - button:
+      - img
+      - generic: Close
+  - listbox [ref=e223]:
+    - option "Куратор" [active] [ref=e224]:
+      - generic [ref=e226]: Куратор
+    - option "Финансовый директор" [ref=e227]:
+      - generic [ref=e229]: Финансовый директор
+    - option "Документовед" [ref=e230]:
+      - generic [ref=e232]: Документовед

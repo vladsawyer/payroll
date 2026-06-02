@@ -50,7 +50,7 @@ import {
   projectKeys,
 } from '@/lib/api/projects';
 
-export const Route = createFileRoute('/__authenticated/projects')({
+export const Route = createFileRoute('/__authenticated/projects/')({
   component: ProjectsPage,
   validateSearch: (search: Record<string, unknown>) => ({
     clientId: typeof search.clientId === 'string' ? search.clientId : undefined,
@@ -87,6 +87,7 @@ function ProjectsPage() {
 
   const clients = clientsQuery.data?.clients ?? [];
   const projects = projectsQuery.data?.projects ?? [];
+  const clientNameById = new Map(clients.map((c: Client) => [c.id, c.name]));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -179,7 +180,7 @@ function ProjectsPage() {
                       params={{ clientId: p.clientId }}
                       className="hover:underline"
                     >
-                      Заказчик
+                      {clientNameById.get(p.clientId) ?? 'Заказчик'}
                     </Link>
                   </TableCell>
                   <TableCell>

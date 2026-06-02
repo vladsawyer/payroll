@@ -1,0 +1,146 @@
+- generic:
+  - generic:
+    - generic:
+      - main:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - link:
+                    - /url: /doc-tasks
+                    - generic: P
+                    - generic: Payroll Inc
+                - generic:
+                  - generic:
+                    - generic: Документы
+                    - generic:
+                      - list:
+                        - listitem:
+                          - link:
+                            - /url: /doc-tasks
+                            - img
+                            - generic: Закрывающие
+                        - listitem:
+                          - link:
+                            - /url: /performers
+                            - img
+                            - generic: Исполнители
+                        - listitem:
+                          - link:
+                            - /url: /contractors
+                            - img
+                            - generic: Плательщики
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Д
+                    - generic:
+                      - paragraph: Документовед
+                      - paragraph: docrole@payroll.local
+                - button
+          - main:
+            - generic:
+              - button:
+                - img
+                - generic: Toggle Sidebar
+              - generic:
+                - button:
+                  - img
+                - button:
+                  - img
+                  - generic: Toggle theme
+                - button:
+                  - generic:
+                    - generic: Д
+            - generic:
+              - generic:
+                - generic:
+                  - heading [level=1]: Плательщики
+                  - button:
+                    - img
+                    - text: Добавить плательщика
+                - generic:
+                  - generic:
+                    - img
+                    - textbox:
+                      - /placeholder: Поиск по названию…
+                  - group:
+                    - radio [checked]: Все
+                    - radio: РФ
+                    - radio: США
+                  - generic:
+                    - checkbox
+                    - text: Показать отключённых
+                - generic:
+                  - generic:
+                    - table:
+                      - rowgroup:
+                        - row:
+                          - columnheader: Название
+                          - columnheader: Юрисдикция
+                          - columnheader: Форма
+                          - columnheader: Контакт
+                          - columnheader: Действия
+                      - rowgroup:
+                        - row:
+                          - cell:
+                            - generic:
+                              - img
+                              - generic: Пока нет плательщиков
+      - region "Notifications alt+T"
+  - dialog "Новый плательщик" [ref=e95]:
+    - generic [ref=e96]:
+      - heading "Новый плательщик" [level=2] [ref=e97]
+      - paragraph [ref=e98]: Плательщик относится к одной юрисдикции.
+    - generic [ref=e99]:
+      - generic [ref=e100]:
+        - generic [ref=e101]: Юрисдикция
+        - radiogroup [ref=e102]:
+          - generic [ref=e103] [cursor=pointer]:
+            - radio "РФ" [checked] [active] [ref=e104]:
+              - img [ref=e105]
+            - radio [checked]
+            - text: РФ
+          - generic [ref=e107] [cursor=pointer]:
+            - radio "США" [ref=e108]
+            - radio
+            - text: США
+      - generic [ref=e109]:
+        - generic [ref=e110]:
+          - generic [ref=e111]: Форма
+          - combobox "Форма" [ref=e112]:
+            - generic: Выберите форму
+            - img
+          - combobox [ref=e113]
+        - generic [ref=e114]:
+          - generic [ref=e115]: Название
+          - textbox "Название" [ref=e116]
+        - generic [ref=e117]:
+          - generic [ref=e118]: Телефон
+          - textbox "Телефон" [ref=e119]
+        - generic [ref=e120]:
+          - generic [ref=e121]: E-mail
+          - textbox "E-mail" [ref=e122]
+        - paragraph [ref=e124]: Банковские реквизиты
+        - generic [ref=e125]:
+          - generic [ref=e126]: Банк
+          - textbox "Банк" [ref=e127]
+        - generic [ref=e128]:
+          - generic [ref=e129]: Счёт
+          - textbox "Счёт" [ref=e130]
+        - generic [ref=e131]:
+          - generic [ref=e132]: БИК
+          - textbox "БИК" [ref=e133]
+        - generic [ref=e134]:
+          - generic [ref=e135]: Корр. счёт
+          - textbox "Корр. счёт" [ref=e136]
+        - generic [ref=e137]:
+          - generic [ref=e138]: Адрес
+          - textbox "Адрес" [ref=e139]
+      - generic [ref=e140]:
+        - button "Отмена" [ref=e141]
+        - button "Сохранить" [disabled]
+    - button "Close" [ref=e142]:
+      - img
+      - generic [ref=e143]: Close

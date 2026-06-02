@@ -1,0 +1,115 @@
+- generic:
+  - generic:
+    - generic:
+      - main:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - link:
+                    - /url: /payments
+                    - generic: P
+                    - generic: Payroll Inc
+                - generic:
+                  - generic:
+                    - generic: Управление
+                    - generic:
+                      - list:
+                        - listitem:
+                          - link:
+                            - /url: /payments
+                            - img
+                            - generic: Выплаты
+                        - listitem:
+                          - link:
+                            - /url: /projects
+                            - img
+                            - generic: Проекты
+                        - listitem:
+                          - link:
+                            - /url: /assignments
+                            - img
+                            - generic: Настройка
+                        - listitem:
+                          - link:
+                            - /url: /doc-tasks
+                            - img
+                            - generic: Документы
+                        - listitem:
+                          - link:
+                            - /url: /reimbursements
+                            - img
+                            - generic: Возмещения
+                        - listitem:
+                          - link:
+                            - /url: /timesheet
+                            - img
+                            - generic: Таймшит
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: К
+                    - generic:
+                      - paragraph: Куратор
+                      - paragraph: curator@payroll.local
+                - button
+          - main:
+            - generic:
+              - button:
+                - img
+                - generic: Toggle Sidebar
+              - generic:
+                - button:
+                  - img
+                - button:
+                  - img
+                  - generic: Toggle theme
+                - button [expanded]:
+                  - generic:
+                    - generic: К
+            - generic:
+              - generic:
+                - generic:
+                  - heading [level=1]: Выплаты
+                  - paragraph: Июнь 2026 г.
+                - generic:
+                  - generic:
+                    - button:
+                      - img
+                    - combobox:
+                      - generic: Июнь 2026 г.
+                      - img
+                    - button:
+                      - img
+                - generic:
+                  - generic:
+                    - table:
+                      - rowgroup:
+                        - row:
+                          - columnheader: Разработчик
+                          - columnheader: Проект
+                          - columnheader: Роль
+                          - columnheader: Вид
+                          - columnheader: Ставка
+                          - columnheader: Отработано
+                          - columnheader: К выплате
+                          - columnheader: Статус
+                          - columnheader: Комментарий
+                          - columnheader: Плательщик
+                          - columnheader: ЮЛ
+                      - rowgroup:
+                        - row:
+                          - cell:
+                            - img
+                            - paragraph: За этот месяц записей нет
+                            - paragraph: Записи создаются из ваших назначений при первом открытии месяца.
+      - region "Notifications alt+T"
+  - menu "К" [active] [ref=e107]:
+    - generic [ref=e109]:
+      - paragraph [ref=e110]: Куратор
+      - paragraph [ref=e111]: curator@payroll.local
+    - separator [ref=e112]
+    - menuitem "Выйти" [ref=e113]:
+      - img
+      - generic [ref=e114]: Выйти

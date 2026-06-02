@@ -86,7 +86,7 @@ import {
 } from '@/lib/api/clients';
 import { listProjects, type Project, projectKeys } from '@/lib/api/projects';
 import { formatRate, formatRateType } from '@/lib/format';
-import { ClientFormDialog } from './clients';
+import { ClientFormDialog } from './clients.index';
 
 export const Route = createFileRoute('/__authenticated/clients/$clientId')({
   component: ClientCardPage,

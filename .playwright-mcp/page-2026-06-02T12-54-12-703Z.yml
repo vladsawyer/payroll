@@ -1,0 +1,123 @@
+- generic:
+  - generic:
+    - generic:
+      - main:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - link:
+                    - /url: /payments
+                    - generic: P
+                    - generic: Payroll Inc
+                - generic:
+                  - generic:
+                    - generic: Управление
+                    - generic:
+                      - list:
+                        - listitem:
+                          - link:
+                            - /url: /payments
+                            - img
+                            - generic: Выплаты
+                        - listitem:
+                          - link:
+                            - /url: /projects
+                            - img
+                            - generic: Проекты
+                        - listitem:
+                          - link:
+                            - /url: /assignments
+                            - img
+                            - generic: Настройка
+                        - listitem:
+                          - link:
+                            - /url: /doc-tasks
+                            - img
+                            - generic: Документы
+                        - listitem:
+                          - link:
+                            - /url: /reimbursements
+                            - img
+                            - generic: Возмещения
+                        - listitem:
+                          - link:
+                            - /url: /timesheet
+                            - img
+                            - generic: Таймшит
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: К
+                    - generic:
+                      - paragraph: Куратор
+                      - paragraph: curator@payroll.local
+                - button
+          - main:
+            - generic:
+              - button:
+                - img
+                - generic: Toggle Sidebar
+              - generic:
+                - button:
+                  - img
+                - button:
+                  - img
+                  - generic: Toggle theme
+                - button:
+                  - generic:
+                    - generic: К
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - heading [level=1]: Проекты
+                    - paragraph: Видны всем кураторам
+                  - generic:
+                    - button:
+                      - img
+                      - text: Добавить проект
+                - generic:
+                  - combobox:
+                    - generic: Все заказчики
+                    - img
+                - generic:
+                  - generic:
+                    - img
+                  - paragraph: Пока нет проектов
+                  - generic:
+                    - button:
+                      - img
+                      - text: Добавить проект
+      - region "Notifications alt+T"
+  - dialog:
+    - generic:
+      - heading [level=2]: Новый проект
+    - generic:
+      - generic:
+        - generic: Заказчик
+        - combobox [expanded]:
+          - generic: Выберите заказчика
+          - img
+        - combobox
+      - generic:
+        - generic: Название
+        - textbox
+      - generic:
+        - generic: Описание
+        - textbox
+      - generic:
+        - generic: Подпроекты
+        - generic:
+          - textbox:
+            - /placeholder: Backend, Frontend…
+      - generic:
+        - button: Отмена
+        - button [disabled]: Сохранить
+    - button:
+      - img
+      - generic: Close
+  - listbox [ref=e113]:
+    - option "Acme Corp" [active] [ref=e114]:
+      - generic [ref=e116]: Acme Corp
