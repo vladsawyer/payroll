@@ -1281,6 +1281,12 @@ export type TimesheetGridRow = {
   days: DaysMap;
   totalHours: number;
   overtime: boolean;
+  /**
+   * Optimistic-version of this member's timesheet entry. 0 when the member has
+   * NO row yet — the cell-upsert sends this as `If-Match` (0 → "expect no row,
+   * create v1"). Without it the web grid would send `If-Match: "undefined"` (428).
+   */
+  version: number;
   /** Effective MEMBER rate at YYYY-MM-15 (INV-28) — string-decimal money. */
   rate: string | null;
   rateType: 'daily' | 'hourly' | 'monthly' | null;

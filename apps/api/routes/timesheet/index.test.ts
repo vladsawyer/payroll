@@ -98,6 +98,51 @@ describe('GET /clients/:id/timesheet', () => {
     expect(proj).toBeDefined();
   });
 
+  test('D44b: grid rows carry version (fresh member → 0); round-trips into a real If-Match (payroll-umd)', async () => {
+    const cp = await seedClientProject({ curatorUserId: curator.id });
+    const m = await seedMember({ ...cp, curatorUserId: curator.id });
+    const res = await authed(
+      `/api/v1/clients/${cp.clientId}/timesheet?month=${MONTH}`,
+      curator.cookie
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      projects: { projectId: string; members: { teamMemberId: string; version: number }[] }[];
+    };
+    const proj = body.projects.find((p) => p.projectId === cp.projectId);
+    const row = proj?.members.find((mm) => mm.teamMemberId === m.memberId);
+    expect(row).toBeDefined();
+    // Fresh member has no entry yet → version 0 (the seed for `If-Match: 0`).
+    expect(row?.version).toBe(0);
+
+    // The version the grid emitted PATCHes cleanly (not "undefined" → 428).
+    const patch = await authed(
+      `/api/v1/clients/${cp.clientId}/timesheet/${cp.projectId}/${m.memberId}?month=${MONTH}`,
+      curator.cookie,
+      {
+        method: 'PATCH',
+        headers: { 'If-Match': String(row?.version) },
+        body: JSON.stringify({ days: { '1': 8 } }),
+      }
+    );
+    expect(patch.status).toBe(200);
+    const created = (await patch.json()) as { version: number };
+    expect(created.version).toBe(1);
+
+    // Re-fetching the grid now reflects version 1 for that member.
+    const res2 = await authed(
+      `/api/v1/clients/${cp.clientId}/timesheet?month=${MONTH}`,
+      curator.cookie
+    );
+    const body2 = (await res2.json()) as {
+      projects: { projectId: string; members: { teamMemberId: string; version: number }[] }[];
+    };
+    const row2 = body2.projects
+      .find((p) => p.projectId === cp.projectId)
+      ?.members.find((mm) => mm.teamMemberId === m.memberId);
+    expect(row2?.version).toBe(1);
+  });
+
   test('D45: missing/invalid month → 422', async () => {
     const cp = await seedClientProject({ curatorUserId: curator.id });
     expect((await authed(`/api/v1/clients/${cp.clientId}/timesheet`, curator.cookie)).status).toBe(

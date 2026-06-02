@@ -120,12 +120,18 @@ export async function getGrid(
 
   // The month's timesheet rows keyed by team_member_id.
   const entryRows = await handle
-    .select({ teamMemberId: timesheetEntries.teamMemberId, days: timesheetEntries.days })
+    .select({
+      teamMemberId: timesheetEntries.teamMemberId,
+      days: timesheetEntries.days,
+      version: timesheetEntries.version,
+    })
     .from(timesheetEntries)
     .where(and(eq(timesheetEntries.projectId, projectId), eq(timesheetEntries.month, monthDate)));
   const daysByMember = new Map<string, DaysMap>();
+  const versionByMember = new Map<string, number>();
   for (const e of entryRows) {
     daysByMember.set(e.teamMemberId, (e.days as DaysMap) ?? {});
+    versionByMember.set(e.teamMemberId, e.version);
   }
 
   const dayTotalsTenths: Record<string, number> = {};
@@ -173,6 +179,8 @@ export async function getGrid(
       rate,
       rateType,
       rateCurrency,
+      // 0 when the member has no entry yet (cell-upsert sends this as If-Match).
+      version: versionByMember.get(mem.memberId) ?? 0,
     });
   }
 

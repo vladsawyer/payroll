@@ -88,6 +88,28 @@ describe('getGrid — shape & members', () => {
     expect(grid.members[0].days).toEqual({ '1': 8, '2': 8 });
     expect(grid.members[0].totalHours).toBe(16);
   });
+
+  test('C26c: fresh member (no entry) carries version 0 (payroll-umd, If-Match seed)', async () => {
+    const cp = await seedClientProject({ curatorUserId: users.curator });
+    await seedMember({ ...cp, curatorUserId: users.curator });
+    const grid = await getGrid(db, { projectId: cp.projectId, month: MONTH });
+    expect(grid.members[0].version).toBe(0);
+  });
+
+  test('C26d: member WITH an entry carries that entry version (payroll-umd)', async () => {
+    const cp = await seedClientProject({ curatorUserId: users.curator });
+    const m = await seedMember({ ...cp, curatorUserId: users.curator });
+    await seedTsEntry({
+      projectId: cp.projectId,
+      teamMemberId: m.memberId,
+      month: MONTH_DATE,
+      days: { '1': 8 },
+      version: 3,
+      updatedBy: users.curator,
+    });
+    const grid = await getGrid(db, { projectId: cp.projectId, month: MONTH });
+    expect(grid.members[0].version).toBe(3);
+  });
 });
 
 describe('getGrid — member rate (FACT-020/INV-29 guard)', () => {
