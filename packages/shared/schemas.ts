@@ -1,4 +1,31 @@
 import { z } from 'zod';
+import {
+  assignmentRateTypeEnum,
+  chargeTargetEnum,
+  docTaskReadyEnum,
+  docTaskStatusEnum,
+  emailStatusEnum,
+  eventTypeEnum,
+  idempotencyStatusEnum,
+  jurisdictionEnum,
+  orgFormRuContractorEnum,
+  orgFormRuPerformerEnum,
+  orgFormUsContractorEnum,
+  orgFormUsPerformerEnum,
+  paymentSplitStatusEnum,
+  paymentStatusEnum,
+  rateTypeEnum,
+  reimbCategoryEnum,
+  reimbursementStatusEnum,
+  roleEnum,
+  systemAccessEnum,
+} from './enums';
+import { fx, id, isoDate, isoDateTime, money, spread } from './primitives';
+
+/* ============================================================================
+ * Better Auth schemas (legacy; auth/app-shell imports these). Untouched.
+ * They keep `z.date()` (the auth client passes Date objects, not wire JSON).
+ * ==========================================================================*/
 
 export const userSchema = z.object({
   id: z.string(),
@@ -44,4 +71,689 @@ export const verificationSchema = z.object({
   expiresAt: z.date(),
   createdAt: z.date(),
   updatedAt: z.date(),
+});
+
+/* ============================================================================
+ * Domain wire contracts (camelCase) mirroring packages/database/schema.ts.
+ *
+ * Per entity we publish a select/insert/patch triple, composed from ONE base
+ * `select` shape so the three variants can never drift:
+ *   - xSelectSchema : full server->client row (id + audit cols required;
+ *                     nullable columns -> `.nullable()`).
+ *   - xInsertSchema : client->server create. Server-managed columns (id,
+ *                     created_at/updated_at, updated_by, deleted_at, version,
+ *                     and bespoke audit like created_by/approved_*) are omitted;
+ *                     nullable / DEFAULTed columns become `.optional()`.
+ *   - xPatchSchema  : xInsertSchema.partial() (PATCH; presence relaxed, not
+ *                     validity).
+ *
+ * Money/FX/spread are STRING decimals (money/fx/spread codecs); timestamptz ->
+ * isoDateTime; Drizzle `date` -> isoDate. No z.number() for money, no z.date().
+ * ==========================================================================*/
+
+// Server-managed audit columns common to most Tier-1/2/3 domain tables.
+const AUDIT_SERVER_KEYS = {
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  updatedBy: true,
+  deletedAt: true,
+  version: true,
+} as const;
+
+/**
+ * Build an insert schema from a select schema by reconstructing its shape:
+ *  1. drop the given server-managed keys (a key absent from the shape is a no-op,
+ *     so a shared mask like AUDIT_SERVER_KEYS can carry `version` for tables that
+ *     lack it),
+ *  2. make the given keys optional (nullable / DEFAULTed columns),
+ * leaving everything else required. One select shape feeds all three variants,
+ * so select/insert/patch can never drift.
+ */
+function makeInsert<Shape extends z.ZodRawShape>(
+  select: z.ZodObject<Shape>,
+  omit: Readonly<Record<string, true>>,
+  optional: ReadonlyArray<keyof Shape>
+) {
+  const next: z.ZodRawShape = {};
+  const optSet = new Set<string>(optional as readonly string[]);
+  for (const [key, value] of Object.entries(select.shape)) {
+    if (omit[key]) continue;
+    next[key] = optSet.has(key) ? (value as z.ZodTypeAny).optional() : (value as z.ZodTypeAny);
+  }
+  return z.object(next);
+}
+
+/* ---- 1.2 Hierarchy: clients / client_roles / projects / developers ------- */
+
+export const clientSelectSchema = z.object({
+  id,
+  name: z.string(),
+  curatorUserId: id,
+  defaultCurrency: z.string().nullable(),
+  description: z.string().nullable(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+  deletedAt: isoDateTime.nullable(),
+});
+export const clientInsertSchema = makeInsert(clientSelectSchema, AUDIT_SERVER_KEYS, [
+  'defaultCurrency',
+  'description',
+]);
+export const clientPatchSchema = clientInsertSchema.partial();
+
+export const clientRoleSelectSchema = z.object({
+  id,
+  clientId: id,
+  roleName: z.string(),
+  rateType: rateTypeEnum,
+  rate: money,
+  currency: z.string(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+});
+export const clientRoleInsertSchema = makeInsert(
+  clientRoleSelectSchema,
+  { id: true, createdAt: true, updatedAt: true, updatedBy: true },
+  []
+);
+export const clientRolePatchSchema = clientRoleInsertSchema.partial();
+
+export const projectSelectSchema = z.object({
+  id,
+  clientId: id,
+  curatorUserId: id,
+  name: z.string(),
+  description: z.string().nullable(),
+  subprojects: z.unknown().nullable(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+  deletedAt: isoDateTime.nullable(),
+});
+export const projectInsertSchema = makeInsert(projectSelectSchema, AUDIT_SERVER_KEYS, [
+  'description',
+  'subprojects',
+]);
+export const projectPatchSchema = projectInsertSchema.partial();
+
+export const developerSelectSchema = z.object({
+  id,
+  name: z.string(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+  deletedAt: isoDateTime.nullable(),
+});
+export const developerInsertSchema = makeInsert(developerSelectSchema, AUDIT_SERVER_KEYS, []);
+export const developerPatchSchema = developerInsertSchema.partial();
+
+/* ---- 1.4 Performers / Contractors --------------------------------------- */
+
+export const performerSelectSchema = z.object({
+  id,
+  devId: id.nullable(),
+  workEmail: z.string().nullable(),
+  // RU block (18)
+  orgForm: orgFormRuPerformerEnum.nullable(),
+  fullName: z.string().nullable(),
+  phone: z.string().nullable(),
+  email: z.string().nullable(),
+  region: z.string().nullable(),
+  district: z.string().nullable(),
+  city: z.string().nullable(),
+  street: z.string().nullable(),
+  inn: z.string().nullable(),
+  kpp: z.string().nullable(),
+  ogrnip: z.string().nullable(),
+  rs: z.string().nullable(),
+  bankName: z.string().nullable(),
+  bik: z.string().nullable(),
+  ks: z.string().nullable(),
+  emergencyName: z.string().nullable(),
+  emergencyRelation: z.string().nullable(),
+  emergencyPhone: z.string().nullable(),
+  // US block (13)
+  usOrgForm: orgFormUsPerformerEnum.nullable(),
+  orgName: z.string().nullable(),
+  usFullName: z.string().nullable(),
+  regAddress: z.string().nullable(),
+  regBody: z.string().nullable(),
+  regDate: isoDate.nullable(),
+  regNumber: z.string().nullable(),
+  beneficiary: z.string().nullable(),
+  usBankName: z.string().nullable(),
+  swift: z.string().nullable(),
+  iban: z.string().nullable(),
+  usPhone: z.string().nullable(),
+  usEmail: z.string().nullable(),
+  // System
+  edoEnabled: z.boolean(),
+  version: z.number().int(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+  deletedAt: isoDateTime.nullable(),
+});
+// All PII columns are nullable; edoEnabled is DEFAULTed -> all optional on insert.
+export const performerInsertSchema = makeInsert(performerSelectSchema, AUDIT_SERVER_KEYS, [
+  'devId',
+  'workEmail',
+  'orgForm',
+  'fullName',
+  'phone',
+  'email',
+  'region',
+  'district',
+  'city',
+  'street',
+  'inn',
+  'kpp',
+  'ogrnip',
+  'rs',
+  'bankName',
+  'bik',
+  'ks',
+  'emergencyName',
+  'emergencyRelation',
+  'emergencyPhone',
+  'usOrgForm',
+  'orgName',
+  'usFullName',
+  'regAddress',
+  'regBody',
+  'regDate',
+  'regNumber',
+  'beneficiary',
+  'usBankName',
+  'swift',
+  'iban',
+  'usPhone',
+  'usEmail',
+  'edoEnabled',
+]);
+export const performerPatchSchema = performerInsertSchema.partial();
+
+export const performerPersonalDataHistorySelectSchema = z.object({
+  id,
+  performerId: id,
+  savedAt: isoDateTime,
+  savedBy: id.nullable(),
+  snapshot: z.record(z.string(), z.unknown()),
+});
+// History is written server-side via performerToSnapshot; insert carries performerId + snapshot.
+export const performerPersonalDataHistoryInsertSchema = makeInsert(
+  performerPersonalDataHistorySelectSchema,
+  { id: true, savedAt: true, savedBy: true },
+  []
+);
+
+export const contractorSelectSchema = z.object({
+  id,
+  jurisdiction: jurisdictionEnum,
+  orgForm: orgFormRuContractorEnum.nullable(),
+  companyName: z.string().nullable(),
+  ruPhone: z.string().nullable(),
+  ruEmail: z.string().nullable(),
+  ruBankAccount: z.string().nullable(),
+  ruBankBik: z.string().nullable(),
+  ruBankCorrAccount: z.string().nullable(),
+  ruBankName: z.string().nullable(),
+  ruAddress: z.string().nullable(),
+  usOrgForm: orgFormUsContractorEnum.nullable(),
+  usCompanyName: z.string().nullable(),
+  usRegAuthority: z.string().nullable(),
+  usBank: z.string().nullable(),
+  usBeneficiary: z.string().nullable(),
+  usSwift: z.string().nullable(),
+  usIban: z.string().nullable(),
+  usFullName: z.string().nullable(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+  deletedAt: isoDateTime.nullable(),
+});
+export const contractorInsertSchema = makeInsert(contractorSelectSchema, AUDIT_SERVER_KEYS, [
+  'orgForm',
+  'companyName',
+  'ruPhone',
+  'ruEmail',
+  'ruBankAccount',
+  'ruBankBik',
+  'ruBankCorrAccount',
+  'ruBankName',
+  'ruAddress',
+  'usOrgForm',
+  'usCompanyName',
+  'usRegAuthority',
+  'usBank',
+  'usBeneficiary',
+  'usSwift',
+  'usIban',
+  'usFullName',
+]);
+export const contractorPatchSchema = contractorInsertSchema.partial();
+
+export const performerContractSelectSchema = z.object({
+  id,
+  performerId: id,
+  jurisdiction: jurisdictionEnum,
+  contractorId: id,
+  contractExists: z.boolean(),
+  template: z.string().nullable(),
+  contractDate: isoDate.nullable(),
+});
+export const performerContractInsertSchema = makeInsert(
+  performerContractSelectSchema,
+  { id: true },
+  ['contractExists', 'template', 'contractDate']
+);
+export const performerContractPatchSchema = performerContractInsertSchema.partial();
+
+/* ---- 1.3 Assignments + Project Team ------------------------------------- */
+
+export const assignmentSelectSchema = z.object({
+  id,
+  projectId: id,
+  devId: id,
+  role: z.string(),
+  rateType: assignmentRateTypeEnum,
+  rate: money,
+  rateCurrency: z.string(),
+  payoutCurrency: z.string(),
+  contractorId: id.nullable(),
+  performerId: id.nullable(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+  deletedAt: isoDateTime.nullable(),
+});
+export const assignmentInsertSchema = makeInsert(assignmentSelectSchema, AUDIT_SERVER_KEYS, [
+  'contractorId',
+  'performerId',
+]);
+export const assignmentPatchSchema = assignmentInsertSchema.partial();
+
+export const assignmentRateHistorySelectSchema = z.object({
+  id,
+  assignmentId: id,
+  rate: money,
+  rateCurrency: z.string(),
+  effectiveFrom: isoDate,
+  changedAt: isoDateTime,
+  changedBy: id.nullable(),
+});
+export const assignmentRateHistoryInsertSchema = makeInsert(
+  assignmentRateHistorySelectSchema,
+  { id: true, changedAt: true, changedBy: true },
+  []
+);
+
+export const projectTeamMemberSelectSchema = z.object({
+  id,
+  projectId: id,
+  devId: id,
+  performerId: id.nullable(),
+  clientRoleId: id.nullable(),
+  curatorUserId: id,
+  startDate: isoDate,
+  endDate: isoDate.nullable(),
+  active: z.boolean(),
+  rate: money,
+  rateType: rateTypeEnum,
+  rateCurrency: z.string(),
+  rateEffectiveFrom: isoDate,
+  version: z.number().int(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+  deletedAt: isoDateTime.nullable(),
+});
+export const projectTeamMemberInsertSchema = makeInsert(
+  projectTeamMemberSelectSchema,
+  AUDIT_SERVER_KEYS,
+  ['performerId', 'clientRoleId', 'endDate', 'active']
+);
+export const projectTeamMemberPatchSchema = projectTeamMemberInsertSchema.partial();
+
+export const projectTeamRateHistorySelectSchema = z.object({
+  id,
+  memberId: id,
+  rate: money,
+  rateCurrency: z.string(),
+  rateType: rateTypeEnum,
+  effectiveFrom: isoDate,
+  effectiveTo: isoDate.nullable(),
+  changedAt: isoDateTime,
+  changedBy: id.nullable(),
+});
+export const projectTeamRateHistoryInsertSchema = makeInsert(
+  projectTeamRateHistorySelectSchema,
+  { id: true, changedAt: true, changedBy: true },
+  ['effectiveTo']
+);
+
+export const projectTeamSystemAccessSelectSchema = z.object({
+  id,
+  memberId: id,
+  system: systemAccessEnum,
+  grantedDate: isoDate,
+  revokedDate: isoDate.nullable(),
+});
+export const projectTeamSystemAccessInsertSchema = makeInsert(
+  projectTeamSystemAccessSelectSchema,
+  { id: true },
+  ['revokedDate']
+);
+export const projectTeamSystemAccessPatchSchema = projectTeamSystemAccessInsertSchema.partial();
+
+export const projectTeamNoteSelectSchema = z.object({
+  id,
+  memberId: id,
+  date: isoDate,
+  text: z.string(),
+  createdAt: isoDateTime,
+  createdBy: id,
+});
+export const projectTeamNoteInsertSchema = makeInsert(
+  projectTeamNoteSelectSchema,
+  { id: true, createdAt: true, createdBy: true },
+  []
+);
+export const projectTeamNotePatchSchema = projectTeamNoteInsertSchema.partial();
+
+export const projectTeamEventSelectSchema = z.object({
+  id,
+  memberId: id,
+  date: isoDate,
+  eventType: eventTypeEnum,
+  text: z.string().nullable(),
+  createdAt: isoDateTime,
+  createdBy: id.nullable(),
+});
+export const projectTeamEventInsertSchema = makeInsert(
+  projectTeamEventSelectSchema,
+  { id: true, createdAt: true, createdBy: true },
+  ['text']
+);
+export const projectTeamEventPatchSchema = projectTeamEventInsertSchema.partial();
+
+/* ---- 1.5 Monthly operations --------------------------------------------- */
+
+export const monthlyEntrySelectSchema = z.object({
+  id,
+  month: isoDate,
+  curatorUserId: id,
+  assignmentId: id,
+  devId: id,
+  worked: z.string().regex(/^-?\d+(\.\d{1,2})?$/), // numeric(10,2)
+  paymentStatus: paymentStatusEnum,
+  deferredToMonth: isoDate.nullable(),
+  adjustment: money,
+  comment: z.string().nullable(),
+  paymentDate: isoDate.nullable(),
+  performerId: id.nullable(),
+  version: z.number().int(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+});
+export const monthlyEntryInsertSchema = makeInsert(
+  monthlyEntrySelectSchema,
+  { id: true, createdAt: true, updatedAt: true, updatedBy: true, version: true },
+  [
+    'worked',
+    'paymentStatus',
+    'deferredToMonth',
+    'adjustment',
+    'comment',
+    'paymentDate',
+    'performerId',
+  ]
+);
+export const monthlyEntryPatchSchema = monthlyEntryInsertSchema.partial();
+
+export const timesheetEntrySelectSchema = z.object({
+  id,
+  month: isoDate,
+  projectId: id,
+  teamMemberId: id,
+  days: z.record(z.string(), z.unknown()),
+  version: z.number().int(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+});
+export const timesheetEntryInsertSchema = makeInsert(
+  timesheetEntrySelectSchema,
+  { id: true, createdAt: true, updatedAt: true, updatedBy: true, version: true },
+  ['days']
+);
+export const timesheetEntryPatchSchema = timesheetEntryInsertSchema.partial();
+
+export const docTaskSelectSchema = z.object({
+  id,
+  month: isoDate,
+  curatorUserId: id,
+  devId: id,
+  task: z.string().nullable(),
+  docReady: docTaskReadyEnum,
+  status: docTaskStatusEnum,
+  edoSigned: z.boolean(),
+  edoSignedAt: isoDate.nullable(),
+  version: z.number().int(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+});
+export const docTaskInsertSchema = makeInsert(
+  docTaskSelectSchema,
+  { id: true, createdAt: true, updatedAt: true, updatedBy: true, version: true },
+  ['task', 'docReady', 'status', 'edoSigned', 'edoSignedAt']
+);
+export const docTaskPatchSchema = docTaskInsertSchema.partial();
+
+export const paymentSplitSelectSchema = z.object({
+  id,
+  month: isoDate,
+  devId: id,
+  contractorId: id,
+  performerId: id,
+  amount: money,
+  currency: z.string(),
+  payDate: isoDate.nullable(),
+  status: paymentSplitStatusEnum,
+  version: z.number().int(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+});
+export const paymentSplitInsertSchema = makeInsert(
+  paymentSplitSelectSchema,
+  { id: true, createdAt: true, updatedAt: true, updatedBy: true, version: true },
+  ['payDate', 'status']
+);
+export const paymentSplitPatchSchema = paymentSplitInsertSchema.partial();
+
+export const rateSelectSchema = z.object({
+  id,
+  month: isoDate,
+  workDays: z.number().int(),
+  lastAutoFetch: isoDateTime.nullable(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+});
+export const rateInsertSchema = makeInsert(
+  rateSelectSchema,
+  { id: true, createdAt: true, updatedAt: true, updatedBy: true },
+  ['workDays', 'lastAutoFetch']
+);
+export const ratePatchSchema = rateInsertSchema.partial();
+
+export const rateCurrencySelectSchema = z.object({
+  id,
+  ratesId: id,
+  currencyCode: z.string(),
+  rate: fx,
+  nominal: z.number().int(),
+  buy: spread,
+  sell: spread,
+});
+export const rateCurrencyInsertSchema = makeInsert(rateCurrencySelectSchema, { id: true }, [
+  'rate',
+  'nominal',
+  'buy',
+  'sell',
+]);
+export const rateCurrencyPatchSchema = rateCurrencyInsertSchema.partial();
+
+export const reimbursementSelectSchema = z.object({
+  id,
+  month: isoDate,
+  curatorUserId: id,
+  devId: id.nullable(),
+  projectId: id.nullable(),
+  performerId: id.nullable(),
+  category: reimbCategoryEnum,
+  otherText: z.string().nullable(),
+  amount: money,
+  currency: z.string(),
+  description: z.string().nullable(),
+  status: reimbursementStatusEnum,
+  desiredPayDate: isoDate.nullable(),
+  chargeTarget: chargeTargetEnum.nullable(),
+  returnComment: z.string().nullable(),
+  createdBy: id,
+  createdAt: isoDateTime,
+  approvedBy: id.nullable(),
+  approvedAt: isoDateTime.nullable(),
+  version: z.number().int(),
+  updatedAt: isoDateTime,
+  updatedBy: id.nullable(),
+});
+// Bespoke audit: created_by NOT NULL + approved_by/at server-managed; no deleted_at.
+export const reimbursementInsertSchema = makeInsert(
+  reimbursementSelectSchema,
+  {
+    id: true,
+    createdBy: true,
+    createdAt: true,
+    approvedBy: true,
+    approvedAt: true,
+    version: true,
+    updatedAt: true,
+    updatedBy: true,
+  },
+  [
+    'devId',
+    'projectId',
+    'performerId',
+    'otherText',
+    'description',
+    'status',
+    'desiredPayDate',
+    'chargeTarget',
+    'returnComment',
+  ]
+);
+export const reimbursementPatchSchema = reimbursementInsertSchema.partial();
+
+export const notificationSelectSchema = z.object({
+  id,
+  type: z.string(),
+  message: z.string(),
+  forRole: roleEnum,
+  readAt: isoDateTime.nullable(),
+  createdBy: id.nullable(),
+  createdAt: isoDateTime,
+  emailStatus: emailStatusEnum,
+  emailAttempts: z.number().int(),
+  emailLastError: z.string().nullable(),
+  emailNextAttemptAt: isoDateTime.nullable(),
+  emailTo: z.string().nullable(),
+  emailPayload: z.unknown().nullable(),
+});
+export const notificationInsertSchema = makeInsert(
+  notificationSelectSchema,
+  { id: true, createdAt: true, createdBy: true },
+  [
+    'readAt',
+    'emailStatus',
+    'emailAttempts',
+    'emailLastError',
+    'emailNextAttemptAt',
+    'emailTo',
+    'emailPayload',
+  ]
+);
+export const notificationPatchSchema = notificationInsertSchema.partial();
+
+/* ---- 1.6 Seed reference tables (natural PKs, no audit columns) ----------- */
+
+export const prodCalendarSelectSchema = z.object({
+  month: isoDate,
+  workDays: z.number().int(),
+});
+export const prodCalendarInsertSchema = prodCalendarSelectSchema;
+export const prodCalendarPatchSchema = prodCalendarSelectSchema.partial();
+
+export const cbrCurrencySelectSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+});
+export const cbrCurrencyInsertSchema = cbrCurrencySelectSchema;
+export const cbrCurrencyPatchSchema = cbrCurrencySelectSchema.partial();
+
+export const lastWorkDaySelectSchema = z.object({
+  month: isoDate,
+  lastWorkDay: isoDate,
+});
+export const lastWorkDayInsertSchema = lastWorkDaySelectSchema;
+export const lastWorkDayPatchSchema = lastWorkDaySelectSchema.partial();
+
+export const reimbCategorySeedSelectSchema = z.object({
+  value: z.string(),
+  label: z.string(),
+});
+export const reimbCategorySeedInsertSchema = reimbCategorySeedSelectSchema;
+export const reimbCategorySeedPatchSchema = reimbCategorySeedSelectSchema.partial();
+
+export const onboardSystemSelectSchema = z.object({
+  value: z.string(),
+});
+export const onboardSystemInsertSchema = onboardSystemSelectSchema;
+export const onboardSystemPatchSchema = onboardSystemSelectSchema.partial();
+
+/* ---- 1.1 user_invites (Tier-1 identity) --------------------------------- */
+
+export const userInviteSelectSchema = z.object({
+  id,
+  email: z.string(),
+  role: roleEnum,
+  tokenHash: z.string(),
+  invitedBy: id,
+  expiresAt: isoDateTime,
+  acceptedAt: isoDateTime.nullable(),
+  acceptedUserId: id.nullable(),
+  createdAt: isoDateTime,
+});
+// token_hash, invited_by, expires_at are server-derived from the invite flow.
+export const userInviteInsertSchema = z.object({
+  email: z.string().email(),
+  role: roleEnum,
+});
+
+/* ---- Idempotency keys (G-15) -------------------------------------------- */
+
+export const idempotencyKeySelectSchema = z.object({
+  key: z.string(),
+  scope: z.string(),
+  requestHash: z.string(),
+  status: idempotencyStatusEnum,
+  responseJson: z.unknown().nullable(),
+  statusCode: z.number().int().nullable(),
+  createdAt: isoDateTime,
 });

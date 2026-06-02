@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { serveStatic } from 'hono/bun';
 import { logger } from 'hono/logger';
 import { auth } from './lib/auth';
+import { requireRole } from './lib/rbac';
 import { authRoutes } from './routes/auth';
 import { healthRoutes } from './routes/health';
 
@@ -20,7 +21,13 @@ app.use('*', async (c, next) => {
   return next();
 });
 
-const apiRoutes = app.basePath('/api').route('/health', healthRoutes).route('/auth', authRoutes);
+const apiRoutes = app
+  .basePath('/api/v1')
+  .route('/health', healthRoutes)
+  .route('/auth', authRoutes)
+  // Smoke route proving the requireRole guard is wired end-to-end (200/401/403).
+  // Downstream epics attach real role lists per the §2.1 matrix.
+  .get('/_smoke', requireRole('fd'), (c) => c.json({ ok: true }));
 
 app.use('/assets/*', serveStatic({ root: '/app/_static' }));
 app.get('/', serveStatic({ path: '/app/_static/index.html' }));
