@@ -8,6 +8,7 @@ const app = (await import('../../app')).default;
 
 let docrole: SeededUser;
 let curator: SeededUser;
+let fd: SeededUser;
 
 const reg = {
   performerContracts: [] as string[],
@@ -18,11 +19,13 @@ const reg = {
 beforeAll(async () => {
   docrole = await seedUserWithSession('docrole');
   curator = await seedUserWithSession('curator');
+  fd = await seedUserWithSession('fd');
 });
 
 afterAll(async () => {
   await docrole.cleanup();
   await curator.cleanup();
+  await fd.cleanup();
 });
 
 afterEach(async () => {
@@ -123,8 +126,34 @@ describe('DELETE /api/v1/contractors/:id (payroll-34e G20)', () => {
 });
 
 describe('AuthZ (payroll-34e G21)', () => {
-  test('non-docrole → 403; unauthenticated → 401', async () => {
+  test('curator → 403; unauthenticated → 401', async () => {
     expect((await authed('/api/v1/contractors', curator.cookie)).status).toBe(403);
     expect((await app.request('/api/v1/contractors')).status).toBe(401);
+  });
+
+  test('fd can read but not write (payroll-bul)', async () => {
+    // GET list + by-id: fd is allowed (split-dialog payer picker + summary filter).
+    const { body: created } = await createRu('ООО ФД-чтение');
+    const cid = (created as { id: string }).id;
+    expect((await authed('/api/v1/contractors', fd.cookie)).status).toBe(200);
+    expect((await authed(`/api/v1/contractors/${cid}`, fd.cookie)).status).toBe(200);
+
+    // Writes stay docrole-only: fd → 403 on POST/PATCH/DELETE.
+    const post = await authed('/api/v1/contractors', fd.cookie, {
+      method: 'POST',
+      body: JSON.stringify({ jurisdiction: 'RU', orgForm: 'ООО', companyName: 'ООО ФД-запись' }),
+    });
+    expect(post.status).toBe(403);
+    expect(
+      (
+        await authed(`/api/v1/contractors/${cid}`, fd.cookie, {
+          method: 'PATCH',
+          body: JSON.stringify({ jurisdiction: 'RU', companyName: 'ООО ФД-патч' }),
+        })
+      ).status
+    ).toBe(403);
+    expect(
+      (await authed(`/api/v1/contractors/${cid}`, fd.cookie, { method: 'DELETE' })).status
+    ).toBe(403);
   });
 });

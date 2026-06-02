@@ -12,3 +12,4 @@
     at http://localhost:5173/src/lib/nav.ts?t=1780406583344:30:47 @ http://localhost:5173/@vite/client:808
 [  670398ms] [ERROR] [vite] Failed to reload /src/components/app-sidebar.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://localhost:5173/@vite/client:808
 [ 1140002ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bdf9b3e9:20102
+[ 1501782ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bdf9b3e9:20102

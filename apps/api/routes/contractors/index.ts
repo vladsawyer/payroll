@@ -14,7 +14,11 @@ import {
 
 /**
  * Contractors registry routes (F-12 / payroll-34e) at /api/v1/contractors.
- * DocRole-only. Every response carries `displayName` via `displayContractor`.
+ * Reads (GET list + by-id) are open to `docrole` and `fd` — FD needs the
+ * registry for the split-dialog payer picker and the «Свод выплат» «Плательщик»
+ * filter (payroll-bul). Writes (POST/PATCH/DELETE) stay docrole-only via a
+ * stacked per-route guard. Every response carries `displayName` via
+ * `displayContractor`.
  *
  * Request schemas use this app's zod (v4) to match @hono/zod-validator; they
  * mirror the canonical @payrollinc/shared discriminated union (zod v3, INV-13).
@@ -82,7 +86,8 @@ const listQuerySchema = z.object({
 });
 
 export const contractorRoutes = new Hono()
-  .use('*', requireRole('docrole'))
+  // Reads: docrole + fd. Writes stack a tighter docrole-only guard below.
+  .use('*', requireRole('docrole', 'fd'))
   .get('/', zValidator('query', listQuerySchema), async (c) => {
     const { q, jurisdiction, includeDeleted } = c.req.valid('query');
     const rows = await listContractors({ q, jurisdiction, includeDeleted });
@@ -93,12 +98,12 @@ export const contractorRoutes = new Hono()
     if (!row) throw new NotFoundError('Плательщик не найден');
     return c.json(row);
   })
-  .post('/', zValidator('json', createSchema), async (c) => {
+  .post('/', requireRole('docrole'), zValidator('json', createSchema), async (c) => {
     const userId = c.get('user')!.id;
     const row = await createContractor(c.req.valid('json') as ContractorCreate, userId);
     return c.json(row, 201);
   })
-  .patch('/:id', zValidator('json', updateSchema), async (c) => {
+  .patch('/:id', requireRole('docrole'), zValidator('json', updateSchema), async (c) => {
     const userId = c.get('user')!.id;
     const existing = await getContractor(c.req.param('id'));
     if (!existing) throw new NotFoundError('Плательщик не найден');
@@ -109,7 +114,7 @@ export const contractorRoutes = new Hono()
     );
     return c.json(row);
   })
-  .delete('/:id', async (c) => {
+  .delete('/:id', requireRole('docrole'), async (c) => {
     const userId = c.get('user')!.id;
     const existing = await getContractor(c.req.param('id'));
     if (!existing) throw new NotFoundError('Плательщик не найден');

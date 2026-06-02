@@ -33,6 +33,7 @@ import { Route as _authenticatedPerformersIdRouteImport } from './routes/__authe
 import { Route as _authenticatedPaymentsSummaryRouteImport } from './routes/__authenticated/payments.summary'
 import { Route as _authenticatedClientsClientIdRouteImport } from './routes/__authenticated/clients.$clientId'
 import { Route as _authenticatedAdminUsersRouteImport } from './routes/__authenticated/admin.users'
+import { Route as _authenticatedClientsClientIdIndexRouteImport } from './routes/__authenticated/clients.$clientId.index'
 import { Route as _authenticatedClientsClientIdTimesheetRouteImport } from './routes/__authenticated/clients.$clientId.timesheet'
 import { Route as _authenticatedProjectsProjectIdTeamMemberIdRouteImport } from './routes/__authenticated/projects.$projectId.team.$memberId'
 
@@ -170,6 +171,12 @@ const _authenticatedAdminUsersRoute =
     path: '/admin/users',
     getParentRoute: () => _authenticatedRoute,
   } as any)
+const _authenticatedClientsClientIdIndexRoute =
+  _authenticatedClientsClientIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => _authenticatedClientsClientIdRoute,
+  } as any)
 const _authenticatedClientsClientIdTimesheetRoute =
   _authenticatedClientsClientIdTimesheetRouteImport.update({
     id: '/timesheet',
@@ -208,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/projects': typeof _authenticatedProjectsIndexRoute
   '/rates': typeof _authenticatedRatesIndexRoute
   '/clients/$clientId/timesheet': typeof _authenticatedClientsClientIdTimesheetRoute
+  '/clients/$clientId/': typeof _authenticatedClientsClientIdIndexRoute
   '/projects/$projectId/team/$memberId': typeof _authenticatedProjectsProjectIdTeamMemberIdRoute
 }
 export interface FileRoutesByTo {
@@ -224,7 +232,6 @@ export interface FileRoutesByTo {
   '/reimbursements': typeof _authenticatedReimbursementsRoute
   '/invite/accept': typeof InviteAcceptRoute
   '/admin/users': typeof _authenticatedAdminUsersRoute
-  '/clients/$clientId': typeof _authenticatedClientsClientIdRouteWithChildren
   '/payments/summary': typeof _authenticatedPaymentsSummaryRoute
   '/performers/$id': typeof _authenticatedPerformersIdRoute
   '/projects/$projectId': typeof _authenticatedProjectsProjectIdRouteWithChildren
@@ -235,6 +242,7 @@ export interface FileRoutesByTo {
   '/projects': typeof _authenticatedProjectsIndexRoute
   '/rates': typeof _authenticatedRatesIndexRoute
   '/clients/$clientId/timesheet': typeof _authenticatedClientsClientIdTimesheetRoute
+  '/clients/$clientId': typeof _authenticatedClientsClientIdIndexRoute
   '/projects/$projectId/team/$memberId': typeof _authenticatedProjectsProjectIdTeamMemberIdRoute
 }
 export interface FileRoutesById {
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/__authenticated/projects/': typeof _authenticatedProjectsIndexRoute
   '/__authenticated/rates/': typeof _authenticatedRatesIndexRoute
   '/__authenticated/clients/$clientId/timesheet': typeof _authenticatedClientsClientIdTimesheetRoute
+  '/__authenticated/clients/$clientId/': typeof _authenticatedClientsClientIdIndexRoute
   '/__authenticated/projects/$projectId/team/$memberId': typeof _authenticatedProjectsProjectIdTeamMemberIdRoute
 }
 export interface FileRouteTypes {
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/rates'
     | '/clients/$clientId/timesheet'
+    | '/clients/$clientId/'
     | '/projects/$projectId/team/$memberId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -309,7 +319,6 @@ export interface FileRouteTypes {
     | '/reimbursements'
     | '/invite/accept'
     | '/admin/users'
-    | '/clients/$clientId'
     | '/payments/summary'
     | '/performers/$id'
     | '/projects/$projectId'
@@ -320,6 +329,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/rates'
     | '/clients/$clientId/timesheet'
+    | '/clients/$clientId'
     | '/projects/$projectId/team/$memberId'
   id:
     | '__root__'
@@ -348,6 +358,7 @@ export interface FileRouteTypes {
     | '/__authenticated/projects/'
     | '/__authenticated/rates/'
     | '/__authenticated/clients/$clientId/timesheet'
+    | '/__authenticated/clients/$clientId/'
     | '/__authenticated/projects/$projectId/team/$memberId'
   fileRoutesById: FileRoutesById
 }
@@ -531,6 +542,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _authenticatedAdminUsersRouteImport
       parentRoute: typeof _authenticatedRoute
     }
+    '/__authenticated/clients/$clientId/': {
+      id: '/__authenticated/clients/$clientId/'
+      path: '/'
+      fullPath: '/clients/$clientId/'
+      preLoaderRoute: typeof _authenticatedClientsClientIdIndexRouteImport
+      parentRoute: typeof _authenticatedClientsClientIdRoute
+    }
     '/__authenticated/clients/$clientId/timesheet': {
       id: '/__authenticated/clients/$clientId/timesheet'
       path: '/timesheet'
@@ -550,12 +568,15 @@ declare module '@tanstack/react-router' {
 
 interface _authenticatedClientsClientIdRouteChildren {
   _authenticatedClientsClientIdTimesheetRoute: typeof _authenticatedClientsClientIdTimesheetRoute
+  _authenticatedClientsClientIdIndexRoute: typeof _authenticatedClientsClientIdIndexRoute
 }
 
 const _authenticatedClientsClientIdRouteChildren: _authenticatedClientsClientIdRouteChildren =
   {
     _authenticatedClientsClientIdTimesheetRoute:
       _authenticatedClientsClientIdTimesheetRoute,
+    _authenticatedClientsClientIdIndexRoute:
+      _authenticatedClientsClientIdIndexRoute,
   }
 
 const _authenticatedClientsClientIdRouteWithChildren =

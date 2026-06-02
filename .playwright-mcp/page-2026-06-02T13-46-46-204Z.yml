@@ -1,0 +1,103 @@
+- generic [ref=e3]:
+  - main [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e8]:
+        - link "Payroll Inc" [ref=e10] [cursor=pointer]:
+          - /url: /payments
+          - generic [ref=e11]: P
+          - generic [ref=e12]: Payroll Inc
+        - generic [ref=e14]:
+          - generic [ref=e15]: Управление
+          - list [ref=e17]:
+            - listitem [ref=e68]:
+              - link "Выплаты" [ref=e69] [cursor=pointer]:
+                - /url: /payments
+                - img [ref=e70]
+                - generic [ref=e73]: Выплаты
+            - listitem [ref=e74]:
+              - link "Заказчики" [ref=e75] [cursor=pointer]:
+                - /url: /clients
+                - img [ref=e76]
+                - generic [ref=e80]: Заказчики
+            - listitem [ref=e81]:
+              - link "Проекты" [ref=e82] [cursor=pointer]:
+                - /url: /projects
+                - img [ref=e83]
+                - generic [ref=e85]: Проекты
+            - listitem [ref=e86]:
+              - link "Настройка" [ref=e87] [cursor=pointer]:
+                - /url: /assignments
+                - img [ref=e88]
+                - generic [ref=e91]: Настройка
+            - listitem [ref=e92]:
+              - link "Документы" [ref=e93] [cursor=pointer]:
+                - /url: /doc-tasks
+                - img [ref=e94]
+                - generic [ref=e97]: Документы
+            - listitem [ref=e98]:
+              - link "Возмещения" [ref=e99] [cursor=pointer]:
+                - /url: /reimbursements
+                - img [ref=e100]
+                - generic [ref=e103]: Возмещения
+        - generic [ref=e47]:
+          - generic [ref=e49]: К
+          - generic [ref=e50]:
+            - paragraph [ref=e51]: Куратор
+            - paragraph [ref=e104]: curator@payroll.local
+        - button "Toggle Sidebar" [ref=e52]
+      - main [ref=e53]:
+        - generic [ref=e54]:
+          - button "Toggle Sidebar" [ref=e55]:
+            - img
+            - generic [ref=e56]: Toggle Sidebar
+          - generic [ref=e57]:
+            - button "Уведомления" [ref=e58]:
+              - img
+            - button "Toggle theme" [ref=e59]:
+              - img
+              - generic [ref=e60]: Toggle theme
+            - button "К" [ref=e105]:
+              - generic [ref=e63]: К
+        - generic [ref=e65]:
+          - navigation "breadcrumb" [ref=e106]:
+            - list [ref=e107]:
+              - listitem [ref=e108]:
+                - link "Заказчики" [ref=e109] [cursor=pointer]:
+                  - /url: /clients
+              - listitem [ref=e110]:
+                - img [ref=e111]
+              - listitem [ref=e113]:
+                - link "ООО Ромашка" [disabled] [ref=e114]
+          - generic [ref=e115]:
+            - generic [ref=e116]:
+              - heading "ООО Ромашка RUB" [level=1] [ref=e117]:
+                - generic [ref=e118]:
+                  - text: ООО Ромашка
+                  - generic [ref=e119]: RUB
+              - paragraph [ref=e120]: Тестовый заказчик
+            - generic [ref=e121]:
+              - link "Таймшит" [ref=e122] [cursor=pointer]:
+                - /url: /clients/813661ee-7d2c-4436-a6b5-2d529d0a2a5f/timesheet
+                - img
+                - text: Таймшит
+              - button "Редактировать" [ref=e123]:
+                - img
+                - text: Редактировать
+              - button "Удалить" [ref=e124]:
+                - img
+                - text: Удалить
+          - generic [ref=e125]:
+            - tablist [ref=e126]:
+              - tab "Информация" [selected] [ref=e127]
+              - tab "Проекты" [ref=e128]
+              - tab "Команда" [ref=e129]
+              - tab "Роли заказчика" [ref=e130]
+            - tabpanel "Информация" [ref=e131]:
+              - generic [ref=e134]:
+                - term [ref=e135]: Название
+                - definition [ref=e136]: ООО Ромашка
+                - term [ref=e137]: Валюта по умолчанию
+                - definition [ref=e138]: RUB
+                - term [ref=e139]: Описание
+                - definition [ref=e140]: Тестовый заказчик
+  - region "Notifications alt+T"

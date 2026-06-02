@@ -1,0 +1,93 @@
+- generic [ref=e3]:
+  - main [ref=e4]:
+    - generic [ref=e183]:
+      - generic [ref=e186]:
+        - link "Payroll Inc" [ref=e188] [cursor=pointer]:
+          - /url: /payments
+          - generic [ref=e189]: P
+          - generic [ref=e190]: Payroll Inc
+        - generic [ref=e192]:
+          - generic [ref=e193]: Управление
+          - list [ref=e195]:
+            - listitem [ref=e196]:
+              - link "Выплаты" [ref=e197] [cursor=pointer]:
+                - /url: /payments
+                - img [ref=e198]
+                - generic [ref=e201]: Выплаты
+            - listitem [ref=e202]:
+              - link "Заказчики" [ref=e203] [cursor=pointer]:
+                - /url: /clients
+                - img [ref=e204]
+                - generic [ref=e208]: Заказчики
+            - listitem [ref=e209]:
+              - link "Проекты" [ref=e210] [cursor=pointer]:
+                - /url: /projects
+                - img [ref=e211]
+                - generic [ref=e213]: Проекты
+            - listitem [ref=e214]:
+              - link "Настройка" [ref=e215] [cursor=pointer]:
+                - /url: /assignments
+                - img [ref=e216]
+                - generic [ref=e219]: Настройка
+            - listitem [ref=e220]:
+              - link "Документы" [ref=e221] [cursor=pointer]:
+                - /url: /doc-tasks
+                - img [ref=e222]
+                - generic [ref=e225]: Документы
+            - listitem [ref=e226]:
+              - link "Возмещения" [ref=e227] [cursor=pointer]:
+                - /url: /reimbursements
+                - img [ref=e228]
+                - generic [ref=e231]: Возмещения
+        - generic [ref=e233]:
+          - generic [ref=e235]: К
+          - generic [ref=e236]:
+            - paragraph [ref=e237]: Куратор
+            - paragraph [ref=e238]: curator@payroll.local
+        - button "Toggle Sidebar" [ref=e239]
+      - main [ref=e240]:
+        - generic [ref=e241]:
+          - button "Toggle Sidebar" [ref=e242]:
+            - img
+            - generic [ref=e243]: Toggle Sidebar
+          - generic [ref=e244]:
+            - button "Уведомления" [ref=e245]:
+              - img
+            - button "Toggle theme" [ref=e246]:
+              - img
+              - generic [ref=e247]: Toggle theme
+            - button "К" [ref=e248]:
+              - generic [ref=e250]: К
+        - generic [ref=e252]:
+          - generic [ref=e253]:
+            - heading "Выплаты" [level=1] [ref=e254]
+            - paragraph [ref=e255]: Июнь 2026 г.
+          - generic [ref=e257]:
+            - button "Предыдущий месяц" [ref=e258]:
+              - img
+            - combobox [ref=e259]:
+              - generic: Июнь 2026 г.
+              - img
+            - button "Следующий месяц" [ref=e260]:
+              - img
+          - table [ref=e263]:
+            - rowgroup [ref=e264]:
+              - row "Разработчик Проект Роль Вид Ставка Отработано К выплате Статус Комментарий Плательщик ЮЛ" [ref=e265]:
+                - columnheader "Разработчик" [ref=e266]
+                - columnheader "Проект" [ref=e267]
+                - columnheader "Роль" [ref=e268]
+                - columnheader "Вид" [ref=e269]
+                - columnheader "Ставка" [ref=e270]
+                - columnheader "Отработано" [ref=e271]
+                - columnheader "К выплате" [ref=e272]
+                - columnheader "Статус" [ref=e273]
+                - columnheader "Комментарий" [ref=e274]
+                - columnheader "Плательщик" [ref=e275]
+                - columnheader "ЮЛ" [ref=e276]
+            - rowgroup [ref=e277]:
+              - row "За этот месяц записей нет Записи создаются из ваших назначений при первом открытии месяца." [ref=e278]:
+                - cell "За этот месяц записей нет Записи создаются из ваших назначений при первом открытии месяца." [ref=e279]:
+                  - img [ref=e280]
+                  - paragraph [ref=e283]: За этот месяц записей нет
+                  - paragraph [ref=e284]: Записи создаются из ваших назначений при первом открытии месяца.
+  - region "Notifications alt+T"

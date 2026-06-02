@@ -1,0 +1,294 @@
+- generic [ref=e3]:
+  - main [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e8]:
+        - link "Payroll Inc" [ref=e10] [cursor=pointer]:
+          - /url: /payments
+          - generic [ref=e11]: P
+          - generic [ref=e12]: Payroll Inc
+        - generic [ref=e14]:
+          - generic [ref=e15]: Управление
+          - list [ref=e17]:
+            - listitem [ref=e18]:
+              - link "Выплаты" [ref=e19] [cursor=pointer]:
+                - /url: /payments
+                - img [ref=e20]
+                - generic [ref=e23]: Выплаты
+            - listitem [ref=e24]:
+              - link "Заказчики" [ref=e25] [cursor=pointer]:
+                - /url: /clients
+                - img [ref=e26]
+                - generic [ref=e30]: Заказчики
+            - listitem [ref=e31]:
+              - link "Проекты" [ref=e32] [cursor=pointer]:
+                - /url: /projects
+                - img [ref=e33]
+                - generic [ref=e35]: Проекты
+            - listitem [ref=e36]:
+              - link "Настройка" [ref=e37] [cursor=pointer]:
+                - /url: /assignments
+                - img [ref=e38]
+                - generic [ref=e41]: Настройка
+            - listitem [ref=e42]:
+              - link "Документы" [ref=e43] [cursor=pointer]:
+                - /url: /doc-tasks
+                - img [ref=e44]
+                - generic [ref=e47]: Документы
+            - listitem [ref=e48]:
+              - link "Возмещения" [ref=e49] [cursor=pointer]:
+                - /url: /reimbursements
+                - img [ref=e50]
+                - generic [ref=e53]: Возмещения
+        - generic [ref=e55]:
+          - generic [ref=e57]: К
+          - generic [ref=e58]:
+            - paragraph [ref=e59]: Куратор
+            - paragraph [ref=e60]: curator@payroll.local
+        - button "Toggle Sidebar" [ref=e61]
+      - main [ref=e62]:
+        - generic [ref=e63]:
+          - button "Toggle Sidebar" [ref=e64]:
+            - img
+            - generic [ref=e65]: Toggle Sidebar
+          - generic [ref=e66]:
+            - button "Уведомления" [ref=e67]:
+              - img
+            - button "Toggle theme" [ref=e68]:
+              - img
+              - generic [ref=e69]: Toggle theme
+            - button "К" [ref=e70]:
+              - generic [ref=e72]: К
+        - generic [ref=e74]:
+          - generic [ref=e75]:
+            - heading "Таймшит" [level=1] [ref=e76]
+            - paragraph [ref=e77]: Демо Заказчик (TS) · Июнь 2026 г.
+          - generic [ref=e78]:
+            - generic [ref=e79]:
+              - button "Предыдущий месяц" [ref=e80]:
+                - img
+              - combobox [ref=e81]:
+                - generic: Июнь 2026 г.
+                - img
+              - button "Следующий месяц" [ref=e82]:
+                - img
+            - generic [ref=e84]:
+              - button "→ В выплаты" [disabled]:
+                - img
+                - text: → В выплаты
+          - alert [ref=e85]:
+            - generic [ref=e86]: Не задан рабочий календарь
+            - generic [ref=e87]: Укажите work_days в Параметрах ФД — иначе норма часов и переработки не рассчитываются.
+          - generic [ref=e88]:
+            - generic [ref=e89]:
+              - generic [ref=e90]: Демо Проект
+              - generic [ref=e91]: "Заполнено: 0 ч"
+            - generic [ref=e92]:
+              - table [ref=e94]:
+                - rowgroup [ref=e95]:
+                  - row "ФИО FT 1 Пн 2 Вт 3 Ср 4 Чт 5 Пт 6 Сб 7 Вс 8 Пн 9 Вт 10 Ср 11 Чт 12 Пт 13 Сб 14 Вс 15 Пн 16 Вт 17 Ср 18 Чт 19 Пт 20 Сб 21 Вс 22 Пн 23 Вт 24 Ср 25 Чт 26 Пт 27 Сб 28 Вс 29 Пн 30 Вт Ч итого" [ref=e96]:
+                    - columnheader "ФИО" [ref=e97]
+                    - columnheader "FT" [ref=e98]
+                    - columnheader "1 Пн" [ref=e99]:
+                      - generic [ref=e100]: "1"
+                      - generic [ref=e101]: Пн
+                    - columnheader "2 Вт" [ref=e102]:
+                      - generic [ref=e103]: "2"
+                      - generic [ref=e104]: Вт
+                    - columnheader "3 Ср" [ref=e105]:
+                      - generic [ref=e106]: "3"
+                      - generic [ref=e107]: Ср
+                    - columnheader "4 Чт" [ref=e108]:
+                      - generic [ref=e109]: "4"
+                      - generic [ref=e110]: Чт
+                    - columnheader "5 Пт" [ref=e111]:
+                      - generic [ref=e112]: "5"
+                      - generic [ref=e113]: Пт
+                    - columnheader "6 Сб" [ref=e114]:
+                      - generic [ref=e115]: "6"
+                      - generic [ref=e116]: Сб
+                    - columnheader "7 Вс" [ref=e117]:
+                      - generic [ref=e118]: "7"
+                      - generic [ref=e119]: Вс
+                    - columnheader "8 Пн" [ref=e120]:
+                      - generic [ref=e121]: "8"
+                      - generic [ref=e122]: Пн
+                    - columnheader "9 Вт" [ref=e123]:
+                      - generic [ref=e124]: "9"
+                      - generic [ref=e125]: Вт
+                    - columnheader "10 Ср" [ref=e126]:
+                      - generic [ref=e127]: "10"
+                      - generic [ref=e128]: Ср
+                    - columnheader "11 Чт" [ref=e129]:
+                      - generic [ref=e130]: "11"
+                      - generic [ref=e131]: Чт
+                    - columnheader "12 Пт" [ref=e132]:
+                      - generic [ref=e133]: "12"
+                      - generic [ref=e134]: Пт
+                    - columnheader "13 Сб" [ref=e135]:
+                      - generic [ref=e136]: "13"
+                      - generic [ref=e137]: Сб
+                    - columnheader "14 Вс" [ref=e138]:
+                      - generic [ref=e139]: "14"
+                      - generic [ref=e140]: Вс
+                    - columnheader "15 Пн" [ref=e141]:
+                      - generic [ref=e142]: "15"
+                      - generic [ref=e143]: Пн
+                    - columnheader "16 Вт" [ref=e144]:
+                      - generic [ref=e145]: "16"
+                      - generic [ref=e146]: Вт
+                    - columnheader "17 Ср" [ref=e147]:
+                      - generic [ref=e148]: "17"
+                      - generic [ref=e149]: Ср
+                    - columnheader "18 Чт" [ref=e150]:
+                      - generic [ref=e151]: "18"
+                      - generic [ref=e152]: Чт
+                    - columnheader "19 Пт" [ref=e153]:
+                      - generic [ref=e154]: "19"
+                      - generic [ref=e155]: Пт
+                    - columnheader "20 Сб" [ref=e156]:
+                      - generic [ref=e157]: "20"
+                      - generic [ref=e158]: Сб
+                    - columnheader "21 Вс" [ref=e159]:
+                      - generic [ref=e160]: "21"
+                      - generic [ref=e161]: Вс
+                    - columnheader "22 Пн" [ref=e162]:
+                      - generic [ref=e163]: "22"
+                      - generic [ref=e164]: Пн
+                    - columnheader "23 Вт" [ref=e165]:
+                      - generic [ref=e166]: "23"
+                      - generic [ref=e167]: Вт
+                    - columnheader "24 Ср" [ref=e168]:
+                      - generic [ref=e169]: "24"
+                      - generic [ref=e170]: Ср
+                    - columnheader "25 Чт" [ref=e171]:
+                      - generic [ref=e172]: "25"
+                      - generic [ref=e173]: Чт
+                    - columnheader "26 Пт" [ref=e174]:
+                      - generic [ref=e175]: "26"
+                      - generic [ref=e176]: Пт
+                    - columnheader "27 Сб" [ref=e177]:
+                      - generic [ref=e178]: "27"
+                      - generic [ref=e179]: Сб
+                    - columnheader "28 Вс" [ref=e180]:
+                      - generic [ref=e181]: "28"
+                      - generic [ref=e182]: Вс
+                    - columnheader "29 Пн" [ref=e183]:
+                      - generic [ref=e184]: "29"
+                      - generic [ref=e185]: Пн
+                    - columnheader "30 Вт" [ref=e186]:
+                      - generic [ref=e187]: "30"
+                      - generic [ref=e188]: Вт
+                    - columnheader "Ч итого" [ref=e189]
+                - rowgroup [ref=e190]:
+                  - row "Иван Разработчик Разработчик 8ч 8 0" [ref=e292]:
+                    - cell "Иван Разработчик Разработчик" [ref=e192]:
+                      - generic [ref=e193]: Иван Разработчик
+                      - generic [ref=e194]: Разработчик
+                    - cell "8ч" [ref=e195]:
+                      - button "8ч" [ref=e196]:
+                        - img
+                        - text: 8ч
+                    - cell "8" [ref=e293]:
+                      - spinbutton [ref=e198]: "8"
+                    - cell [ref=e199]:
+                      - spinbutton [active] [ref=e200]: "8"
+                    - cell [ref=e201]:
+                      - spinbutton [ref=e202]
+                    - cell [ref=e203]:
+                      - spinbutton [ref=e204]
+                    - cell [ref=e205]:
+                      - spinbutton [ref=e206]
+                    - cell [ref=e207]:
+                      - spinbutton [disabled]
+                    - cell [ref=e208]:
+                      - spinbutton [disabled]
+                    - cell [ref=e209]:
+                      - spinbutton [ref=e210]
+                    - cell [ref=e211]:
+                      - spinbutton [ref=e212]
+                    - cell [ref=e213]:
+                      - spinbutton [ref=e214]
+                    - cell [ref=e215]:
+                      - spinbutton [ref=e216]
+                    - cell [ref=e217]:
+                      - spinbutton [ref=e218]
+                    - cell [ref=e219]:
+                      - spinbutton [disabled]
+                    - cell [ref=e220]:
+                      - spinbutton [disabled]
+                    - cell [ref=e221]:
+                      - spinbutton [ref=e222]
+                    - cell [ref=e223]:
+                      - spinbutton [ref=e224]
+                    - cell [ref=e225]:
+                      - spinbutton [ref=e226]
+                    - cell [ref=e227]:
+                      - spinbutton [ref=e228]
+                    - cell [ref=e229]:
+                      - spinbutton [ref=e230]
+                    - cell [ref=e231]:
+                      - spinbutton [disabled]
+                    - cell [ref=e232]:
+                      - spinbutton [disabled]
+                    - cell [ref=e233]:
+                      - spinbutton [ref=e234]
+                    - cell [ref=e235]:
+                      - spinbutton [ref=e236]
+                    - cell [ref=e237]:
+                      - spinbutton [ref=e238]
+                    - cell [ref=e239]:
+                      - spinbutton [ref=e240]
+                    - cell [ref=e241]:
+                      - spinbutton [ref=e242]
+                    - cell [ref=e243]:
+                      - spinbutton [disabled]
+                    - cell [ref=e244]:
+                      - spinbutton [disabled]
+                    - cell [ref=e245]:
+                      - spinbutton [ref=e246]
+                    - cell [ref=e247]:
+                      - spinbutton [ref=e248]
+                    - cell "0" [ref=e249]
+                - rowgroup [ref=e250]:
+                  - row "Итого по дням 0" [ref=e251]:
+                    - cell "Итого по дням" [ref=e252]
+                    - cell [ref=e253]
+                    - cell [ref=e254]
+                    - cell [ref=e255]
+                    - cell [ref=e256]
+                    - cell [ref=e257]
+                    - cell [ref=e258]
+                    - cell [ref=e259]
+                    - cell [ref=e260]
+                    - cell [ref=e261]
+                    - cell [ref=e262]
+                    - cell [ref=e263]
+                    - cell [ref=e264]
+                    - cell [ref=e265]
+                    - cell [ref=e266]
+                    - cell [ref=e267]
+                    - cell [ref=e268]
+                    - cell [ref=e269]
+                    - cell [ref=e270]
+                    - cell [ref=e271]
+                    - cell [ref=e272]
+                    - cell [ref=e273]
+                    - cell [ref=e274]
+                    - cell [ref=e275]
+                    - cell [ref=e276]
+                    - cell [ref=e277]
+                    - cell [ref=e278]
+                    - cell [ref=e279]
+                    - cell [ref=e280]
+                    - cell [ref=e281]
+                    - cell [ref=e282]
+                    - cell [ref=e283]
+                    - cell "0" [ref=e284]
+              - generic [ref=e285]:
+                - generic [ref=e286]:
+                  - generic [ref=e287]: "Исполнителю:"
+                  - generic [ref=e288]: —
+                - generic [ref=e289]:
+                  - generic [ref=e290]: "Заказчику:"
+                  - generic [ref=e291]: —
+  - region "Notifications alt+T"

@@ -1,0 +1,121 @@
+- generic:
+  - generic:
+    - generic:
+      - main:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - link:
+                    - /url: /dashboard
+                    - generic: P
+                    - generic: Payroll Inc
+                - generic:
+                  - generic:
+                    - generic: Финансы
+                    - generic:
+                      - list:
+                        - listitem:
+                          - link:
+                            - /url: /dashboard
+                            - img
+                            - generic: Дашборд
+                        - listitem:
+                          - link:
+                            - /url: /payments/summary
+                            - img
+                            - generic: Свод выплат
+                        - listitem:
+                          - link:
+                            - /url: /reimbursements
+                            - img
+                            - generic: Возмещения
+                        - listitem:
+                          - link:
+                            - /url: /rates
+                            - img
+                            - generic: Параметры
+                        - listitem:
+                          - link:
+                            - /url: /admin/users
+                            - img
+                            - generic: Пользователи
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Ф
+                    - generic:
+                      - paragraph: Финансовый директор
+                      - paragraph: fd@payroll.local
+                - button
+          - main:
+            - generic:
+              - button:
+                - img
+                - generic: Toggle Sidebar
+              - generic:
+                - button:
+                  - img
+                - button:
+                  - img
+                  - generic: Toggle theme
+                - button [expanded]:
+                  - generic:
+                    - generic: Ф
+            - generic:
+              - generic:
+                - generic:
+                  - heading [level=1]: Дашборд
+                  - combobox:
+                    - img
+                    - generic: июнь 2026 г.
+                    - img
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: По валютам
+                      - generic: Сумма выплат по валютам за месяц
+                    - generic:
+                      - generic:
+                        - img
+                        - paragraph: Нет выплат за выбранный месяц
+                  - generic:
+                    - generic:
+                      - generic: По статусам
+                      - generic: Распределение записей по статусам выплат
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "0"
+                          - generic: Не готово
+                        - generic:
+                          - generic: "0"
+                          - generic: Готово
+                        - generic:
+                          - generic: "0"
+                          - generic: Отложено
+                        - generic:
+                          - generic: "0"
+                          - generic: Готово к выплате
+                        - generic:
+                          - generic: "0"
+                          - generic: Выплачено
+                  - generic:
+                    - generic:
+                      - generic: ЭДО-нотификации
+                      - generic: Документы, ожидающие подписания ЭДО
+                    - generic:
+                      - generic:
+                        - img
+                        - paragraph: Нет несигнатурных ЭДО
+                        - paragraph: Все документы за месяц подписаны
+      - region "Notifications alt+T"
+  - menu "Ф" [active] [ref=e123]:
+    - generic [ref=e125]:
+      - paragraph [ref=e126]: Финансовый директор
+      - paragraph [ref=e127]: fd@payroll.local
+    - separator [ref=e128]
+    - menuitem "Выйти" [ref=e129]:
+      - img
+      - generic [ref=e130]: Выйти

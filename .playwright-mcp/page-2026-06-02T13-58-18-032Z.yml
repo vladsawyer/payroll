@@ -1,0 +1,65 @@
+- generic [ref=e3]:
+  - main [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e8]:
+        - link "Payroll Inc" [ref=e10] [cursor=pointer]:
+          - /url: /doc-tasks
+          - generic [ref=e11]: P
+          - generic [ref=e12]: Payroll Inc
+        - generic [ref=e14]:
+          - generic [ref=e15]: Документы
+          - list [ref=e17]:
+            - listitem [ref=e18]:
+              - link "Закрывающие" [ref=e19] [cursor=pointer]:
+                - /url: /doc-tasks
+                - img [ref=e20]
+                - generic [ref=e24]: Закрывающие
+            - listitem [ref=e25]:
+              - link "Исполнители" [ref=e26] [cursor=pointer]:
+                - /url: /performers
+                - img [ref=e27]
+                - generic [ref=e31]: Исполнители
+            - listitem [ref=e32]:
+              - link "Разработчики" [ref=e33] [cursor=pointer]:
+                - /url: /developers
+                - img [ref=e34]
+                - generic [ref=e38]: Разработчики
+            - listitem [ref=e39]:
+              - link "Плательщики" [ref=e40] [cursor=pointer]:
+                - /url: /contractors
+                - img [ref=e41]
+                - generic [ref=e45]: Плательщики
+        - generic [ref=e47]:
+          - generic [ref=e49]: Д
+          - generic [ref=e50]:
+            - paragraph [ref=e51]: Документовед
+            - paragraph [ref=e52]: docrole@payroll.local
+        - button "Toggle Sidebar" [ref=e53]
+      - main [ref=e54]:
+        - generic [ref=e55]:
+          - button "Toggle Sidebar" [ref=e56]:
+            - img
+            - generic [ref=e57]: Toggle Sidebar
+          - generic [ref=e58]:
+            - button "Уведомления" [ref=e59]:
+              - img
+            - button "Toggle theme" [ref=e60]:
+              - img
+              - generic [ref=e61]: Toggle theme
+            - button "Д" [ref=e62]:
+              - generic [ref=e64]: Д
+        - generic [ref=e66]:
+          - generic [ref=e67]:
+            - generic [ref=e68]:
+              - heading "Закрывающие документы" [level=1] [ref=e69]
+              - paragraph [ref=e70]: Аудит по всем кураторам
+            - combobox [ref=e71]:
+              - generic: Июнь 2026 г.
+              - img
+          - generic [ref=e72]:
+            - generic [ref=e74]: Все задачи по документам
+            - generic [ref=e76]:
+              - img [ref=e77]
+              - paragraph [ref=e80]: Нет задач по документам за Июнь 2026 г.
+              - paragraph [ref=e81]: Кураторы ещё не завели задачи
+  - region "Notifications alt+T"
