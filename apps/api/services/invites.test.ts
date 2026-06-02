@@ -49,7 +49,11 @@ afterEach(async () => {
 
 describe('createInvite', () => {
   test('inserts a row with token_hash (not the raw), expires ~7d, no accepted_at', async () => {
-    const { rawToken } = await createInvite({ email: 'inv1@example.test', role: 'fd', invitedBy: fdId });
+    const { rawToken } = await createInvite({
+      email: 'inv1@example.test',
+      role: 'fd',
+      invitedBy: fdId,
+    });
     expect(rawToken).toMatch(/^[0-9a-f]{64}$/);
     const [row] = await db
       .select()
@@ -72,12 +76,12 @@ describe('createInvite', () => {
     const uid = crypto.randomUUID();
     await db.insert(user).values({ id: uid, name: 'Dup', email, emailVerified: true, role: 'fd' });
     sendSpy.mockClear();
-    await expect(
-      createInvite({ email, role: 'curator', invitedBy: fdId })
-    ).rejects.toBeInstanceOf(ValidationError);
-    await expect(
-      createInvite({ email, role: 'curator', invitedBy: fdId })
-    ).rejects.toThrow('Пользователь с таким email уже зарегистрирован');
+    await expect(createInvite({ email, role: 'curator', invitedBy: fdId })).rejects.toBeInstanceOf(
+      ValidationError
+    );
+    await expect(createInvite({ email, role: 'curator', invitedBy: fdId })).rejects.toThrow(
+      'Пользователь с таким email уже зарегистрирован'
+    );
     const rows = await db.select().from(userInvites).where(eq(userInvites.email, email));
     expect(rows.length).toBe(0);
     expect(sendSpy).not.toHaveBeenCalled();

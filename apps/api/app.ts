@@ -6,7 +6,10 @@ import { auth } from './lib/auth';
 import { ServiceError } from './lib/errors';
 import { requireRole } from './lib/rbac';
 import { authRoutes } from './routes/auth';
+import { contractorRoutes } from './routes/contractors';
+import { developerRoutes } from './routes/developers';
 import { healthRoutes } from './routes/health';
+import { performerRoutes } from './routes/performers';
 import { userRoutes } from './routes/users';
 
 const app = new Hono();
@@ -46,6 +49,12 @@ const apiRoutes = app
   .route('/health', healthRoutes)
   // FD user administration (F-03): GET/PATCH/DELETE /users*.
   .route('/users', userRoutes)
+  // Directories — Developers (F-13). Curator/FD/DocRole per UR-12.
+  .route('/developers', developerRoutes)
+  // Directories — Contractors (F-12). DocRole-only.
+  .route('/contractors', contractorRoutes)
+  // Directories — Performers (F-10) + nested contracts (F-11). DocRole-only.
+  .route('/performers', performerRoutes)
   // Better Auth + invite + login rate-limit (F-01/F-02), one /auth/** owner.
   .route('/auth', authRoutes)
   // Smoke route proving the requireRole guard is wired end-to-end (200/401/403).

@@ -49,7 +49,9 @@ beforeEach(async () => {
 afterEach(async () => {
   // FK-safe teardown order: leaf rows first, then masters, then the user.
   if (seeded.monthlyEntries.length)
-    await db.delete(monthlyEntries).where(inArray(monthlyEntries.id, seeded.monthlyEntries.splice(0)));
+    await db
+      .delete(monthlyEntries)
+      .where(inArray(monthlyEntries.id, seeded.monthlyEntries.splice(0)));
   if (seeded.ptm.length)
     await db.delete(projectTeamMembers).where(inArray(projectTeamMembers.id, seeded.ptm.splice(0)));
   if (seeded.assignments.length)

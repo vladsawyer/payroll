@@ -134,3 +134,48 @@ export function snapshotToPerformer(snap: Partial<PerformerSnapshot>): Performer
   }
   return out as PerformerApiPii;
 }
+
+// ---- Block-presence predicates (G-08) --------------------------------------
+
+/**
+ * G-08 block presence: a performer holds the RU block IFF `org_form` is set, and
+ * the US block IFF `us_org_form` is set. The split validator (F-19) reads exactly
+ * these, so the predicate lives in shared and is unit-tested here. Accepts either
+ * the camelCase performer or the snake_case snapshot shape.
+ */
+export function hasRuBlock(p: { orgForm?: unknown; org_form?: unknown }): boolean {
+  const v = 'orgForm' in p ? p.orgForm : (p as { org_form?: unknown }).org_form;
+  return v != null;
+}
+
+export function hasUsBlock(p: { usOrgForm?: unknown; us_org_form?: unknown }): boolean {
+  const v = 'usOrgForm' in p ? p.usOrgForm : (p as { us_org_form?: unknown }).us_org_form;
+  return v != null;
+}
+
+// ---- Snapshot diff (history view) ------------------------------------------
+
+/** One per-field diff entry in `PERFORMER_SNAPSHOT_KEYS` order. */
+export interface SnapshotDiffEntry {
+  field: PerformerSnapshotKey;
+  before: unknown;
+  after: unknown;
+  changed: boolean;
+}
+
+/**
+ * Structured per-field diff of two snapshots over `PERFORMER_SNAPSHOT_KEYS` (so
+ * the result is full + tuple-ordered). `changed` is true where the values differ
+ * (added null→val, removed val→null, and modified are all flagged). A missing
+ * key is treated as null.
+ */
+export function diffSnapshots(
+  a: Partial<PerformerSnapshot>,
+  b: Partial<PerformerSnapshot>
+): SnapshotDiffEntry[] {
+  return PERFORMER_SNAPSHOT_KEYS.map((field) => {
+    const before = (a as Record<string, unknown>)[field] ?? null;
+    const after = (b as Record<string, unknown>)[field] ?? null;
+    return { field, before, after, changed: before !== after };
+  });
+}

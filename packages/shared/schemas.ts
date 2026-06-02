@@ -190,6 +190,26 @@ export const developerSelectSchema = z.object({
 export const developerInsertSchema = makeInsert(developerSelectSchema, AUDIT_SERVER_KEYS, []);
 export const developerPatchSchema = developerInsertSchema.partial();
 
+/* ---- Developer directory request schemas (F-13 / payroll-tpp) ----------- */
+
+/** Trimmed, non-empty name (whitespace-only rejected). */
+const nonEmptyName = z.string().trim().min(1, 'Имя обязательно');
+
+/** POST /developers body. */
+export const developerCreateSchema = z.object({ name: nonEmptyName });
+export type DeveloperCreate = z.infer<typeof developerCreateSchema>;
+
+/** PATCH /developers/:id body. Developers carry NO version column (data-model §1.2) → plain update. */
+export const developerUpdateSchema = z.object({ name: nonEmptyName.optional() });
+export type DeveloperUpdate = z.infer<typeof developerUpdateSchema>;
+
+/** GET /developers query. */
+export const developerListQuerySchema = z.object({
+  q: z.string().optional(),
+  includeDeleted: z.coerce.boolean().optional(),
+});
+export type DeveloperListQuery = z.infer<typeof developerListQuerySchema>;
+
 /* ---- 1.4 Performers / Contractors --------------------------------------- */
 
 export const performerSelectSchema = z.object({
@@ -276,6 +296,31 @@ export const performerInsertSchema = makeInsert(performerSelectSchema, AUDIT_SER
 ]);
 export const performerPatchSchema = performerInsertSchema.partial();
 
+/* ---- Performer registry request schemas (F-10 / payroll-05e) ------------ */
+
+/**
+ * POST /performers body. All 31 PII fields optional/nullable (any/both blocks
+ * fillable, FACT-013) + the operational columns (devId, workEmail, edoEnabled).
+ * Mirrors `performerInsertSchema` (built from the field tuple — never restated).
+ */
+export const performerCreateSchema = performerInsertSchema;
+export type PerformerCreate = z.infer<typeof performerCreateSchema>;
+
+/**
+ * PATCH /performers/:id body. Same partial shape; `version` is required for the
+ * optimistic If-Match compound guard (INV-14).
+ */
+export const performerUpdateSchema = performerPatchSchema.extend({
+  version: z.coerce.number().int().nonnegative(),
+});
+export type PerformerUpdate = z.infer<typeof performerUpdateSchema>;
+
+export const performerListQuerySchema = z.object({
+  q: z.string().optional(),
+  includeDeleted: z.coerce.boolean().optional(),
+});
+export type PerformerListQuery = z.infer<typeof performerListQuerySchema>;
+
 export const performerPersonalDataHistorySelectSchema = z.object({
   id,
   performerId: id,
@@ -336,6 +381,69 @@ export const contractorInsertSchema = makeInsert(contractorSelectSchema, AUDIT_S
 ]);
 export const contractorPatchSchema = contractorInsertSchema.partial();
 
+/* ---- Contractor registry request schemas (F-12 / payroll-34e) ----------- */
+
+/**
+ * Discriminated union on `jurisdiction` (INV-13 RU XOR US, defense in depth).
+ * The RU variant declares ONLY the RU block + a `.strict()` body so any `us_*`
+ * key is a ZodError; the US variant mirrors it. The DB CHECK remains the source
+ * of truth; this makes the XOR a 422 at the edge.
+ */
+const contractorRuFields = {
+  jurisdiction: z.literal('RU'),
+  orgForm: orgFormRuContractorEnum,
+  companyName: z.string().min(1),
+  ruPhone: z.string().nullish(),
+  ruEmail: z.string().nullish(),
+  ruBankAccount: z.string().nullish(),
+  ruBankBik: z.string().nullish(),
+  ruBankCorrAccount: z.string().nullish(),
+  ruBankName: z.string().nullish(),
+  ruAddress: z.string().nullish(),
+} as const;
+
+const contractorUsFields = {
+  jurisdiction: z.literal('US'),
+  usOrgForm: orgFormUsContractorEnum,
+  usCompanyName: z.string().min(1),
+  usRegAuthority: z.string().nullish(),
+  usBank: z.string().nullish(),
+  usBeneficiary: z.string().nullish(),
+  usSwift: z.string().nullish(),
+  usIban: z.string().nullish(),
+  usFullName: z.string().nullish(),
+} as const;
+
+export const contractorCreateSchema = z.discriminatedUnion('jurisdiction', [
+  z.object(contractorRuFields).strict(),
+  z.object(contractorUsFields).strict(),
+]);
+export type ContractorCreate = z.infer<typeof contractorCreateSchema>;
+
+/**
+ * PATCH variant: same discriminated union (jurisdiction is fixed at create), but
+ * the block fields become optional. `jurisdiction` stays required so the correct
+ * branch is selected; foreign-block keys are still rejected by `.strict()`.
+ */
+export const contractorUpdateSchema = z.discriminatedUnion('jurisdiction', [
+  z
+    .object({ jurisdiction: z.literal('RU') })
+    .merge(z.object(contractorRuFields).partial().omit({ jurisdiction: true }))
+    .strict(),
+  z
+    .object({ jurisdiction: z.literal('US') })
+    .merge(z.object(contractorUsFields).partial().omit({ jurisdiction: true }))
+    .strict(),
+]);
+export type ContractorUpdate = z.infer<typeof contractorUpdateSchema>;
+
+export const contractorListQuerySchema = z.object({
+  q: z.string().optional(),
+  jurisdiction: jurisdictionEnum.optional(),
+  includeDeleted: z.coerce.boolean().optional(),
+});
+export type ContractorListQuery = z.infer<typeof contractorListQuerySchema>;
+
 export const performerContractSelectSchema = z.object({
   id,
   performerId: id,
@@ -351,6 +459,33 @@ export const performerContractInsertSchema = makeInsert(
   ['contractExists', 'template', 'contractDate']
 );
 export const performerContractPatchSchema = performerContractInsertSchema.partial();
+
+/* ---- Performer-contracts request schemas (F-11 / payroll-1ho) ----------- */
+
+/**
+ * POST body for /performers/:performerId/contracts. `performerId` comes from the
+ * path, never the body. `contractExists` defaults to false; template/contractDate
+ * are nullable. Jurisdiction-consistency (RU contract → RU contractor) and the
+ * UNIQUE(performer,contractor,jurisdiction) are enforced in the service.
+ */
+export const performerContractCreateSchema = z.object({
+  contractorId: id,
+  jurisdiction: jurisdictionEnum,
+  contractExists: z.boolean().optional().default(false),
+  template: z.string().nullish(),
+  contractDate: isoDate.nullish(),
+});
+// Use the INPUT type so callers may omit defaulted fields (contractExists).
+export type PerformerContractCreate = z.input<typeof performerContractCreateSchema>;
+
+export const performerContractUpdateSchema = z.object({
+  contractorId: id.optional(),
+  jurisdiction: jurisdictionEnum.optional(),
+  contractExists: z.boolean().optional(),
+  template: z.string().nullish(),
+  contractDate: isoDate.nullish(),
+});
+export type PerformerContractUpdate = z.infer<typeof performerContractUpdateSchema>;
 
 /* ---- 1.3 Assignments + Project Team ------------------------------------- */
 

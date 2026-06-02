@@ -38,10 +38,7 @@ export async function createInvite(input: {
   // the conflict up front (422) instead of issuing a token + sending a bogus
   // email and only failing later at accept time. A row in `user` — including a
   // soft-deleted one (deleted_at set) — means the account exists, so we block.
-  const [existing] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, input.email));
+  const [existing] = await db.select({ id: user.id }).from(user).where(eq(user.email, input.email));
   if (existing) {
     throw new ValidationError('Пользователь с таким email уже зарегистрирован');
   }

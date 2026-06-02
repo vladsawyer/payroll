@@ -16,7 +16,11 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as _authenticatedRouteImport } from './routes/__authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as InviteAcceptRouteImport } from './routes/invite.accept'
+import { Route as _authenticatedPerformersRouteImport } from './routes/__authenticated/performers'
+import { Route as _authenticatedDevelopersRouteImport } from './routes/__authenticated/developers'
 import { Route as _authenticatedDashboardRouteImport } from './routes/__authenticated/dashboard'
+import { Route as _authenticatedContractorsRouteImport } from './routes/__authenticated/contractors'
+import { Route as _authenticatedPerformersIdRouteImport } from './routes/__authenticated/performers.$id'
 import { Route as _authenticatedAdminUsersRouteImport } from './routes/__authenticated/admin.users'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -53,11 +57,35 @@ const InviteAcceptRoute = InviteAcceptRouteImport.update({
   path: '/invite/accept',
   getParentRoute: () => rootRouteImport,
 } as any)
+const _authenticatedPerformersRoute =
+  _authenticatedPerformersRouteImport.update({
+    id: '/performers',
+    path: '/performers',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedDevelopersRoute =
+  _authenticatedDevelopersRouteImport.update({
+    id: '/developers',
+    path: '/developers',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
 const _authenticatedDashboardRoute = _authenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => _authenticatedRoute,
 } as any)
+const _authenticatedContractorsRoute =
+  _authenticatedContractorsRouteImport.update({
+    id: '/contractors',
+    path: '/contractors',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedPerformersIdRoute =
+  _authenticatedPerformersIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => _authenticatedPerformersRoute,
+  } as any)
 const _authenticatedAdminUsersRoute =
   _authenticatedAdminUsersRouteImport.update({
     id: '/admin/users',
@@ -71,9 +99,13 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/contractors': typeof _authenticatedContractorsRoute
   '/dashboard': typeof _authenticatedDashboardRoute
+  '/developers': typeof _authenticatedDevelopersRoute
+  '/performers': typeof _authenticatedPerformersRouteWithChildren
   '/invite/accept': typeof InviteAcceptRoute
   '/admin/users': typeof _authenticatedAdminUsersRoute
+  '/performers/$id': typeof _authenticatedPerformersIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -81,9 +113,13 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/contractors': typeof _authenticatedContractorsRoute
   '/dashboard': typeof _authenticatedDashboardRoute
+  '/developers': typeof _authenticatedDevelopersRoute
+  '/performers': typeof _authenticatedPerformersRouteWithChildren
   '/invite/accept': typeof InviteAcceptRoute
   '/admin/users': typeof _authenticatedAdminUsersRoute
+  '/performers/$id': typeof _authenticatedPerformersIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -93,9 +129,13 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/__authenticated/contractors': typeof _authenticatedContractorsRoute
   '/__authenticated/dashboard': typeof _authenticatedDashboardRoute
+  '/__authenticated/developers': typeof _authenticatedDevelopersRoute
+  '/__authenticated/performers': typeof _authenticatedPerformersRouteWithChildren
   '/invite/accept': typeof InviteAcceptRoute
   '/__authenticated/admin/users': typeof _authenticatedAdminUsersRoute
+  '/__authenticated/performers/$id': typeof _authenticatedPerformersIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,9 +145,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/contractors'
     | '/dashboard'
+    | '/developers'
+    | '/performers'
     | '/invite/accept'
     | '/admin/users'
+    | '/performers/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -115,9 +159,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/contractors'
     | '/dashboard'
+    | '/developers'
+    | '/performers'
     | '/invite/accept'
     | '/admin/users'
+    | '/performers/$id'
   id:
     | '__root__'
     | '/'
@@ -126,9 +174,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/__authenticated/contractors'
     | '/__authenticated/dashboard'
+    | '/__authenticated/developers'
+    | '/__authenticated/performers'
     | '/invite/accept'
     | '/__authenticated/admin/users'
+    | '/__authenticated/performers/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -192,12 +244,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InviteAcceptRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/__authenticated/performers': {
+      id: '/__authenticated/performers'
+      path: '/performers'
+      fullPath: '/performers'
+      preLoaderRoute: typeof _authenticatedPerformersRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/developers': {
+      id: '/__authenticated/developers'
+      path: '/developers'
+      fullPath: '/developers'
+      preLoaderRoute: typeof _authenticatedDevelopersRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
     '/__authenticated/dashboard': {
       id: '/__authenticated/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof _authenticatedDashboardRouteImport
       parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/contractors': {
+      id: '/__authenticated/contractors'
+      path: '/contractors'
+      fullPath: '/contractors'
+      preLoaderRoute: typeof _authenticatedContractorsRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/performers/$id': {
+      id: '/__authenticated/performers/$id'
+      path: '/$id'
+      fullPath: '/performers/$id'
+      preLoaderRoute: typeof _authenticatedPerformersIdRouteImport
+      parentRoute: typeof _authenticatedPerformersRoute
     }
     '/__authenticated/admin/users': {
       id: '/__authenticated/admin/users'
@@ -209,13 +289,33 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface _authenticatedPerformersRouteChildren {
+  _authenticatedPerformersIdRoute: typeof _authenticatedPerformersIdRoute
+}
+
+const _authenticatedPerformersRouteChildren: _authenticatedPerformersRouteChildren =
+  {
+    _authenticatedPerformersIdRoute: _authenticatedPerformersIdRoute,
+  }
+
+const _authenticatedPerformersRouteWithChildren =
+  _authenticatedPerformersRoute._addFileChildren(
+    _authenticatedPerformersRouteChildren,
+  )
+
 interface _authenticatedRouteChildren {
+  _authenticatedContractorsRoute: typeof _authenticatedContractorsRoute
   _authenticatedDashboardRoute: typeof _authenticatedDashboardRoute
+  _authenticatedDevelopersRoute: typeof _authenticatedDevelopersRoute
+  _authenticatedPerformersRoute: typeof _authenticatedPerformersRouteWithChildren
   _authenticatedAdminUsersRoute: typeof _authenticatedAdminUsersRoute
 }
 
 const _authenticatedRouteChildren: _authenticatedRouteChildren = {
+  _authenticatedContractorsRoute: _authenticatedContractorsRoute,
   _authenticatedDashboardRoute: _authenticatedDashboardRoute,
+  _authenticatedDevelopersRoute: _authenticatedDevelopersRoute,
+  _authenticatedPerformersRoute: _authenticatedPerformersRouteWithChildren,
   _authenticatedAdminUsersRoute: _authenticatedAdminUsersRoute,
 }
 

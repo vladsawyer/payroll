@@ -47,15 +47,15 @@ describe('invite schemas', () => {
     expect(
       inviteAcceptSchema.safeParse({ token: 't', name: 'N', password: '12345678' }).success
     ).toBe(true);
-    expect(inviteAcceptSchema.safeParse({ token: '', name: 'N', password: '12345678' }).success).toBe(
-      false
-    );
-    expect(inviteAcceptSchema.safeParse({ token: 't', name: '', password: '12345678' }).success).toBe(
-      false
-    );
-    expect(inviteAcceptSchema.safeParse({ token: 't', name: 'N', password: '1234567' }).success).toBe(
-      false
-    );
+    expect(
+      inviteAcceptSchema.safeParse({ token: '', name: 'N', password: '12345678' }).success
+    ).toBe(false);
+    expect(
+      inviteAcceptSchema.safeParse({ token: 't', name: '', password: '12345678' }).success
+    ).toBe(false);
+    expect(
+      inviteAcceptSchema.safeParse({ token: 't', name: 'N', password: '1234567' }).success
+    ).toBe(false);
   });
   test('invitePreviewResponseSchema shape', () => {
     expect(

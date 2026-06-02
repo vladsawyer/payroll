@@ -51,10 +51,7 @@ describe('forget → reset wiring (F-04 / F-37)', () => {
     await auth.api.requestPasswordReset({
       body: { email: TEST_EMAIL, redirectTo: 'http://localhost:5173/reset-password' },
     });
-    const rows = await db
-      .select()
-      .from(notifications)
-      .where(eq(notifications.createdBy, userId!));
+    const rows = await db.select().from(notifications).where(eq(notifications.createdBy, userId!));
     const resetRow = rows.find((r) => r.type === 'password_reset');
     expect(resetRow).toBeDefined();
     expect(resetRow!.forRole).toBe('docrole');
@@ -73,10 +70,7 @@ describe('forget → reset wiring (F-04 / F-37)', () => {
     await auth.api.requestPasswordReset({
       body: { email: TEST_EMAIL, redirectTo: 'http://localhost:5173/reset-password' },
     });
-    const rows = await db
-      .select()
-      .from(notifications)
-      .where(eq(notifications.createdBy, userId!));
+    const rows = await db.select().from(notifications).where(eq(notifications.createdBy, userId!));
     const resetRow = rows.find((r) => r.type === 'password_reset');
     expect(resetRow).toBeDefined();
     // best-effort dispatch caught the throw and marked it failed (or pending if

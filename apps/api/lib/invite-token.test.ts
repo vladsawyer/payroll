@@ -23,8 +23,6 @@ describe('invite token (INV-46)', () => {
   });
 
   test('different raws hash differently', () => {
-    expect(hashInviteToken(generateInviteToken())).not.toBe(
-      hashInviteToken(generateInviteToken())
-    );
+    expect(hashInviteToken(generateInviteToken())).not.toBe(hashInviteToken(generateInviteToken()));
   });
 });
