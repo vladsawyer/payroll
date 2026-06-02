@@ -9,8 +9,10 @@ import { assignmentRoutes } from './routes/assignments';
 import { authRoutes } from './routes/auth';
 import { clientRoutes } from './routes/clients';
 import { contractorRoutes } from './routes/contractors';
+import { dashboardRoutes } from './routes/dashboard';
 import { developerRoutes } from './routes/developers';
 import { healthRoutes } from './routes/health';
+import { notificationRoutes } from './routes/notifications';
 import { paymentsRoutes } from './routes/payments';
 import { performerRoutes } from './routes/performers';
 import { projectRoutes } from './routes/projects';
@@ -77,6 +79,14 @@ const apiRoutes = app
   // The cbr_currencies dictionary for the FD picker (separate static-only mount;
   // see the comment in routes/rates/index.ts on the RegExpRouter conflict).
   .route('/cbr-currencies', cbrCurrencyRoutes)
+  // Append-only notifications feed (F-32). Any authenticated role — the session
+  // role IS the filter (G-06). `/:id/read` uses the `:id` position-1 param name
+  // so RegExpRouter does not throw UnsupportedPathError (which would shadow the
+  // /auth/** wildcard). Mounted AFTER /auth like the other param routes.
+  .route('/notifications', notificationRoutes)
+  // FD dashboard month aggregates (F-31). FD-only read; static `/` + `?month`
+  // query, no param segment, so no RegExpRouter conflict.
+  .route('/dashboard', dashboardRoutes)
   // Smoke route proving the requireRole guard is wired end-to-end (200/401/403).
   // Downstream epics attach real role lists per the §2.1 matrix.
   .get('/_smoke', requireRole('fd'), (c) => c.json({ ok: true }));

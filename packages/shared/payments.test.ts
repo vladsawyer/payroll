@@ -184,7 +184,8 @@ describe('splitUpdateSchema — PATCH body (S7/INV-17 deferred rejected)', () =>
     expect(splitUpdateSchema.safeParse({ currency: 'EUR' }).success).toBe(true);
     expect(splitUpdateSchema.safeParse({ payDate: null }).success).toBe(true);
     expect(
-      splitUpdateSchema.safeParse({ status: 'ready', expectedFrom: 'not_ready', version: 1 }).success
+      splitUpdateSchema.safeParse({ status: 'ready', expectedFrom: 'not_ready', version: 1 })
+        .success
     ).toBe(true);
   });
 

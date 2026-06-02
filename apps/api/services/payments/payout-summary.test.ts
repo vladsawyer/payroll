@@ -147,7 +147,9 @@ describe('formatPayoutText', () => {
   test('12. money uses ru-RU grouping (120 000,00 ₽ style), not 120000.00', () => {
     const text = formatPayoutText({
       ...base,
-      splits: [{ payer: 'ООО Альфа', amount: '120000.0000', currency: 'RUB', payDate: '2026-06-10' }],
+      splits: [
+        { payer: 'ООО Альфа', amount: '120000.0000', currency: 'RUB', payDate: '2026-06-10' },
+      ],
     });
     // ru-RU groups thousands (NBSP/space) and uses a comma decimal — never the raw "120000.00".
     expect(text).not.toContain('120000.00');

@@ -254,7 +254,13 @@ describe('GET /payments/:entryId/payout-text', () => {
       month: MONTH_DATE,
       status: 'ready',
     });
-    await seedSplit({ graph: g, month: MONTH_DATE, status: 'ready', currency: 'RUB', amount: '100000.0000' });
+    await seedSplit({
+      graph: g,
+      month: MONTH_DATE,
+      status: 'ready',
+      currency: 'RUB',
+      amount: '100000.0000',
+    });
     const res = await authed(`/api/v1/payments/${entryId}/payout-text`, fd.cookie);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { text: string };

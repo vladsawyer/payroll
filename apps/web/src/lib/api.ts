@@ -1,4 +1,11 @@
-import type { InvitePreviewResponse, Role, UserListItem } from '@payrollinc/shared';
+import type {
+  DashboardResponse,
+  InvitePreviewResponse,
+  Notification,
+  NotificationListResponse,
+  Role,
+  UserListItem,
+} from '@payrollinc/shared';
 
 /**
  * Thin typed fetch wrappers for the v1 API. Same-origin (vite proxies /api →
@@ -80,4 +87,26 @@ export function setUserBanned(id: string, banned: boolean, banReason?: string): 
 
 export function deleteUser(id: string): Promise<unknown> {
   return request(`/users/${id}`, { method: 'DELETE' });
+}
+
+/* ---- Notifications (F-32) ------------------------------------------------- */
+
+/** The role-filtered feed + authoritative unread count (server binds the role). */
+export function listNotifications(): Promise<NotificationListResponse> {
+  return request<NotificationListResponse>('/notifications');
+}
+
+/** Mark one OWN-role notification read (idempotent; 404 for a foreign id). */
+export function markNotificationRead(id: string): Promise<Notification> {
+  return request<Notification>(`/notifications/${encodeURIComponent(id)}/read`, {
+    method: 'PATCH',
+  });
+}
+
+/* ---- FD dashboard (F-31) -------------------------------------------------- */
+
+/** FD-only month aggregates. `month` is `YYYY-MM`; omitted ⇒ current month. */
+export function getDashboard(month?: string): Promise<DashboardResponse> {
+  const q = month ? `?month=${encodeURIComponent(month)}` : '';
+  return request<DashboardResponse>(`/dashboard${q}`);
 }

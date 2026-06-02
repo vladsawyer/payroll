@@ -196,7 +196,11 @@ describe('POST /payments/:devId/splits — S0 / G-c', () => {
     const split = (await created.json()) as { id: string; version: number };
     const res = await authed(`/api/v1/payments/${g.devId}/splits/${split.id}`, fd.cookie, {
       method: 'PATCH',
-      body: JSON.stringify({ status: 'deferred', expectedFrom: 'not_ready', version: split.version }),
+      body: JSON.stringify({
+        status: 'deferred',
+        expectedFrom: 'not_ready',
+        version: split.version,
+      }),
     });
     expect(res.status).toBe(422);
   });
@@ -330,10 +334,7 @@ describe('DELETE /payments/:devId/splits — reset lock', () => {
     });
     expect(res.status).toBe(200);
     expect(((await res.json()) as { deleted: number }).deleted).toBe(2);
-    const remaining = await db
-      .select()
-      .from(paymentSplits)
-      .where(eq(paymentSplits.devId, g.devId));
+    const remaining = await db.select().from(paymentSplits).where(eq(paymentSplits.devId, g.devId));
     expect(remaining.length).toBe(1);
     expect(remaining[0].month).toBe('2026-07-01');
   });
@@ -348,7 +349,10 @@ describe('GET /payments/:devId/splits', () => {
     await seedSplit({ graph: g, month: MONTH_DATE, status: 'ready', currency: 'RUB' });
     const res = await authed(`/api/v1/payments/${g.devId}/splits?month=${MONTH}`, fd.cookie);
     expect(res.status).toBe(200);
-    const rows = (await res.json()) as Array<{ contractor: string | null; performer: string | null }>;
+    const rows = (await res.json()) as Array<{
+      contractor: string | null;
+      performer: string | null;
+    }>;
     expect(rows.length).toBe(2);
     expect(rows[0].performer).toBe('Performer');
   });
@@ -365,7 +369,10 @@ describe('GET /payments/:devId/splits', () => {
 
     const res = await authed(`/api/v1/payments/${g.devId}/splits?month=${MONTH}`, fd.cookie);
     expect(res.status).toBe(200);
-    const rows = (await res.json()) as Array<{ contractor: string | null; performer: string | null }>;
+    const rows = (await res.json()) as Array<{
+      contractor: string | null;
+      performer: string | null;
+    }>;
     expect(rows.length).toBe(1);
     expect(rows[0].contractor).toBe('US Payer');
     expect(rows[0].performer).toBe('John Performer');

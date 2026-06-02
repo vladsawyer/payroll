@@ -2,13 +2,7 @@ import type { DaysMap, TimesheetGridResponse } from '@payrollinc/shared';
 import { Zap } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -130,16 +124,8 @@ export function TimesheetGrid({
                   {dayCols.map((d) => {
                     const weekend = !isWorkingDay(year, m, d);
                     return (
-                      <TableCell
-                        key={d}
-                        className={cn('p-0 text-center', weekend && 'bg-muted')}
-                      >
-                        <DayCell
-                          member={member}
-                          day={d}
-                          disabled={weekend}
-                          onCommit={onCommit}
-                        />
+                      <TableCell key={d} className={cn('p-0 text-center', weekend && 'bg-muted')}>
+                        <DayCell member={member} day={d} disabled={weekend} onCommit={onCommit} />
                       </TableCell>
                     );
                   })}
@@ -299,9 +285,7 @@ function FtToggle({
             8ч
           </Button>
         </TooltipTrigger>
-        <TooltipContent>
-          {allEight ? 'Снять 8ч' : 'Заполнить 8ч по рабочим дням'}
-        </TooltipContent>
+        <TooltipContent>{allEight ? 'Снять 8ч' : 'Заполнить 8ч по рабочим дням'}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

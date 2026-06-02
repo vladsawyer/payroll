@@ -95,9 +95,7 @@ export function SplitDialog({
             Сплиты выплаты — {performer ?? 'исполнитель'} · {formatMonthRu(month)}
           </DialogTitle>
         </DialogHeader>
-        {open ? (
-          <SplitDialogBody month={month} devId={devId} performerId={performerId} />
-        ) : null}
+        {open ? <SplitDialogBody month={month} devId={devId} performerId={performerId} /> : null}
       </DialogContent>
     </Dialog>
   );

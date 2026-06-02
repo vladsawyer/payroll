@@ -1209,3 +1209,71 @@ export type SyncToPaymentsResult = z.infer<typeof syncToPaymentsResponseSchema>;
 
 /** `?month=YYYY-MM` query for POST .../sync-to-payments. */
 export const syncMonthQuerySchema = z.object({ month: monthKey }).strict();
+
+/* ============================================================================
+ * Notifications — append-only feed wire contract (F-32 / payroll-qfe).
+ *
+ * Distinct from the DB-mirror `notificationSelectSchema` above: this is the
+ * SLIM client-facing shape the bell consumes. `forRole` is the shared `roleEnum`
+ * (G-06, single role); dates are serialized as strings (CLAUDE.md). The feed is
+ * read/mark-only — no client-facing create/update/delete shape lives here.
+ * ==========================================================================*/
+
+export const notificationSchema = z.object({
+  id,
+  type: z.string(),
+  message: z.string(),
+  forRole: roleEnum,
+  readAt: isoDateTime.nullable(),
+  createdAt: isoDateTime,
+});
+export type Notification = z.infer<typeof notificationSchema>;
+
+/** GET /api/v1/notifications envelope: the capped feed + authoritative count. */
+export const notificationListResponseSchema = z.object({
+  items: z.array(notificationSchema),
+  unreadCount: z.number().int().nonnegative(),
+});
+export type NotificationListResponse = z.infer<typeof notificationListResponseSchema>;
+
+/* ============================================================================
+ * FD dashboard — read-only month aggregates wire contract (F-31 / payroll-c85).
+ *
+ * `?month=YYYY-MM` (defaulted server-side). Money totals are STRING decimals
+ * carrying full numeric(20,4) precision (INV-30/31) — never JS `number`.
+ * `byStatus` always carries all 5 paymentStatus buckets, zero-filled, in enum
+ * order. `byCurrency` is per-currency only (INV-31, never cross-summed).
+ * ==========================================================================*/
+
+export const dashboardQuerySchema = z.object({ month: monthKey.optional() }).strict();
+export type DashboardQuery = z.infer<typeof dashboardQuerySchema>;
+
+export const dashboardByCurrencySchema = z.object({
+  currency: currencyCode,
+  total: money,
+});
+
+export const dashboardByStatusSchema = z.object({
+  status: paymentStatusEnum,
+  count: z.number().int().nonnegative(),
+  total: money,
+});
+
+export const dashboardEdoPendingSchema = z.object({
+  docTaskId: id,
+  devId: id,
+  devName: z.string(),
+  month: isoDate,
+  edoSignedAt: z.null(),
+});
+
+export const dashboardResponseSchema = z.object({
+  month: monthKey,
+  byCurrency: z.array(dashboardByCurrencySchema),
+  byStatus: z.array(dashboardByStatusSchema),
+  edoPending: z.array(dashboardEdoPendingSchema),
+});
+export type DashboardResponse = z.infer<typeof dashboardResponseSchema>;
+export type DashboardByCurrency = z.infer<typeof dashboardByCurrencySchema>;
+export type DashboardByStatus = z.infer<typeof dashboardByStatusSchema>;
+export type DashboardEdoPending = z.infer<typeof dashboardEdoPendingSchema>;

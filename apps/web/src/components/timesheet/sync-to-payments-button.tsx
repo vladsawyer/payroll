@@ -54,8 +54,7 @@ export function SyncToPaymentsButton({
             toast.success('Перенесено в выплаты', { description: counters });
           } else {
             const lines = result.errors.slice(0, 3).map((e) => e.reason);
-            const extra =
-              result.errors.length > 3 ? `\nи ещё ${result.errors.length - 3}…` : '';
+            const extra = result.errors.length > 3 ? `\nи ещё ${result.errors.length - 3}…` : '';
             toast.warning('Перенесено с замечаниями', {
               description: `${counters}\n${lines.join('\n')}${extra}`,
               duration: 8000,
@@ -69,7 +68,9 @@ export function SyncToPaymentsButton({
             return;
           }
           toast.error(
-            err instanceof ApiError ? err.message : 'Не удалось перенести в выплаты, попробуйте ещё раз'
+            err instanceof ApiError
+              ? err.message
+              : 'Не удалось перенести в выплаты, попробуйте ещё раз'
           );
         },
       }
