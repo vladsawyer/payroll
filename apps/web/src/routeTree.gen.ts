@@ -31,6 +31,7 @@ import { Route as _authenticatedPerformersIdRouteImport } from './routes/__authe
 import { Route as _authenticatedPaymentsSummaryRouteImport } from './routes/__authenticated/payments.summary'
 import { Route as _authenticatedClientsClientIdRouteImport } from './routes/__authenticated/clients.$clientId'
 import { Route as _authenticatedAdminUsersRouteImport } from './routes/__authenticated/admin.users'
+import { Route as _authenticatedClientsClientIdTimesheetRouteImport } from './routes/__authenticated/clients.$clientId.timesheet'
 import { Route as _authenticatedProjectsProjectIdTeamMemberIdRouteImport } from './routes/__authenticated/projects.$projectId.team.$memberId'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -153,6 +154,12 @@ const _authenticatedAdminUsersRoute =
     path: '/admin/users',
     getParentRoute: () => _authenticatedRoute,
   } as any)
+const _authenticatedClientsClientIdTimesheetRoute =
+  _authenticatedClientsClientIdTimesheetRouteImport.update({
+    id: '/timesheet',
+    path: '/timesheet',
+    getParentRoute: () => _authenticatedClientsClientIdRoute,
+  } as any)
 const _authenticatedProjectsProjectIdTeamMemberIdRoute =
   _authenticatedProjectsProjectIdTeamMemberIdRouteImport.update({
     id: '/team/$memberId',
@@ -176,12 +183,13 @@ export interface FileRoutesByFullPath {
   '/projects': typeof _authenticatedProjectsRouteWithChildren
   '/invite/accept': typeof InviteAcceptRoute
   '/admin/users': typeof _authenticatedAdminUsersRoute
-  '/clients/$clientId': typeof _authenticatedClientsClientIdRoute
+  '/clients/$clientId': typeof _authenticatedClientsClientIdRouteWithChildren
   '/payments/summary': typeof _authenticatedPaymentsSummaryRoute
   '/performers/$id': typeof _authenticatedPerformersIdRoute
   '/projects/$projectId': typeof _authenticatedProjectsProjectIdRouteWithChildren
   '/rates/$month': typeof _authenticatedRatesMonthRoute
   '/rates': typeof _authenticatedRatesIndexRoute
+  '/clients/$clientId/timesheet': typeof _authenticatedClientsClientIdTimesheetRoute
   '/projects/$projectId/team/$memberId': typeof _authenticatedProjectsProjectIdTeamMemberIdRoute
 }
 export interface FileRoutesByTo {
@@ -200,12 +208,13 @@ export interface FileRoutesByTo {
   '/projects': typeof _authenticatedProjectsRouteWithChildren
   '/invite/accept': typeof InviteAcceptRoute
   '/admin/users': typeof _authenticatedAdminUsersRoute
-  '/clients/$clientId': typeof _authenticatedClientsClientIdRoute
+  '/clients/$clientId': typeof _authenticatedClientsClientIdRouteWithChildren
   '/payments/summary': typeof _authenticatedPaymentsSummaryRoute
   '/performers/$id': typeof _authenticatedPerformersIdRoute
   '/projects/$projectId': typeof _authenticatedProjectsProjectIdRouteWithChildren
   '/rates/$month': typeof _authenticatedRatesMonthRoute
   '/rates': typeof _authenticatedRatesIndexRoute
+  '/clients/$clientId/timesheet': typeof _authenticatedClientsClientIdTimesheetRoute
   '/projects/$projectId/team/$memberId': typeof _authenticatedProjectsProjectIdTeamMemberIdRoute
 }
 export interface FileRoutesById {
@@ -226,12 +235,13 @@ export interface FileRoutesById {
   '/__authenticated/projects': typeof _authenticatedProjectsRouteWithChildren
   '/invite/accept': typeof InviteAcceptRoute
   '/__authenticated/admin/users': typeof _authenticatedAdminUsersRoute
-  '/__authenticated/clients/$clientId': typeof _authenticatedClientsClientIdRoute
+  '/__authenticated/clients/$clientId': typeof _authenticatedClientsClientIdRouteWithChildren
   '/__authenticated/payments/summary': typeof _authenticatedPaymentsSummaryRoute
   '/__authenticated/performers/$id': typeof _authenticatedPerformersIdRoute
   '/__authenticated/projects/$projectId': typeof _authenticatedProjectsProjectIdRouteWithChildren
   '/__authenticated/rates/$month': typeof _authenticatedRatesMonthRoute
   '/__authenticated/rates/': typeof _authenticatedRatesIndexRoute
+  '/__authenticated/clients/$clientId/timesheet': typeof _authenticatedClientsClientIdTimesheetRoute
   '/__authenticated/projects/$projectId/team/$memberId': typeof _authenticatedProjectsProjectIdTeamMemberIdRoute
 }
 export interface FileRouteTypes {
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId'
     | '/rates/$month'
     | '/rates'
+    | '/clients/$clientId/timesheet'
     | '/projects/$projectId/team/$memberId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId'
     | '/rates/$month'
     | '/rates'
+    | '/clients/$clientId/timesheet'
     | '/projects/$projectId/team/$memberId'
   id:
     | '__root__'
@@ -307,6 +319,7 @@ export interface FileRouteTypes {
     | '/__authenticated/projects/$projectId'
     | '/__authenticated/rates/$month'
     | '/__authenticated/rates/'
+    | '/__authenticated/clients/$clientId/timesheet'
     | '/__authenticated/projects/$projectId/team/$memberId'
   fileRoutesById: FileRoutesById
 }
@@ -476,6 +489,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _authenticatedAdminUsersRouteImport
       parentRoute: typeof _authenticatedRoute
     }
+    '/__authenticated/clients/$clientId/timesheet': {
+      id: '/__authenticated/clients/$clientId/timesheet'
+      path: '/timesheet'
+      fullPath: '/clients/$clientId/timesheet'
+      preLoaderRoute: typeof _authenticatedClientsClientIdTimesheetRouteImport
+      parentRoute: typeof _authenticatedClientsClientIdRoute
+    }
     '/__authenticated/projects/$projectId/team/$memberId': {
       id: '/__authenticated/projects/$projectId/team/$memberId'
       path: '/team/$memberId'
@@ -486,12 +506,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface _authenticatedClientsClientIdRouteChildren {
+  _authenticatedClientsClientIdTimesheetRoute: typeof _authenticatedClientsClientIdTimesheetRoute
+}
+
+const _authenticatedClientsClientIdRouteChildren: _authenticatedClientsClientIdRouteChildren =
+  {
+    _authenticatedClientsClientIdTimesheetRoute:
+      _authenticatedClientsClientIdTimesheetRoute,
+  }
+
+const _authenticatedClientsClientIdRouteWithChildren =
+  _authenticatedClientsClientIdRoute._addFileChildren(
+    _authenticatedClientsClientIdRouteChildren,
+  )
+
 interface _authenticatedClientsRouteChildren {
-  _authenticatedClientsClientIdRoute: typeof _authenticatedClientsClientIdRoute
+  _authenticatedClientsClientIdRoute: typeof _authenticatedClientsClientIdRouteWithChildren
 }
 
 const _authenticatedClientsRouteChildren: _authenticatedClientsRouteChildren = {
-  _authenticatedClientsClientIdRoute: _authenticatedClientsClientIdRoute,
+  _authenticatedClientsClientIdRoute:
+    _authenticatedClientsClientIdRouteWithChildren,
 }
 
 const _authenticatedClientsRouteWithChildren =

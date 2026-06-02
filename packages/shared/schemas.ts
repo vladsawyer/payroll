@@ -20,7 +20,7 @@ import {
   roleEnum,
   systemAccessEnum,
 } from './enums';
-import { currencyCode, fx, id, isoDate, isoDateTime, money, spread } from './primitives';
+import { currencyCode, fx, id, isoDate, isoDateTime, money, monthKey, spread } from './primitives';
 
 /* ============================================================================
  * Better Auth schemas (legacy; auth/app-shell imports these). Untouched.
@@ -1109,3 +1109,103 @@ export const idempotencyKeySelectSchema = z.object({
   statusCode: z.number().int().nullable(),
   createdAt: isoDateTime,
 });
+
+/* ============================================================================
+ * 1.5 Timesheet grid (payroll-cd8 / F-22) + syncToPayments (payroll-nat / F-23)
+ * ==========================================================================*/
+
+/** A valid timesheet day key: "1".."31" (no leading zero, no day 0/32+). */
+const dayKey = z.string().regex(/^([1-9]|[12]\d|3[01])$/, 'must be a day number "1".."31"');
+
+/**
+ * The `timesheet_entries.days` JSONB shape: `{ "1": 8, "3": 4.5, ... }`
+ * (data-model §1.5). Keys are day numbers "1".."31"; values are hours in 0.5
+ * steps, 0..24 per day. Empty `{}` is valid (the DEFAULT). The single source of
+ * truth for both the web client and the server-side re-check (defence-in-depth).
+ */
+export const daysMapSchema = z.record(
+  dayKey,
+  z
+    .number()
+    .min(0, 'hours must be >= 0')
+    .max(24, 'hours must be <= 24')
+    .multipleOf(0.5, 'hours must be in 0.5 steps')
+);
+export type DaysMap = z.infer<typeof daysMapSchema>;
+
+/** Cell-edit / FT-toggle upsert body: the whole `days` map for one member. */
+export const timesheetUpsertSchema = z.object({ days: daysMapSchema }).strict();
+export type TimesheetUpsertInput = z.infer<typeof timesheetUpsertSchema>;
+
+/** `?month=YYYY-MM` query for the grid GET (normalised to first-of-month in the route). */
+export const timesheetMonthQuerySchema = z.object({ month: monthKey }).strict();
+
+/** One grid row (one project_team_member × the month's days). */
+export type TimesheetGridRow = {
+  teamMemberId: string;
+  devId: string;
+  /** ФИО display (developers.name). */
+  name: string;
+  /** client_roles.role_name label, or null. */
+  roleName: string | null;
+  performerId: string | null;
+  days: DaysMap;
+  totalHours: number;
+  overtime: boolean;
+  /** Effective MEMBER rate at YYYY-MM-15 (INV-28) — string-decimal money. */
+  rate: string | null;
+  rateType: 'daily' | 'hourly' | 'monthly' | null;
+  rateCurrency: string | null;
+};
+
+/** One currency bucket in the «Исполнителю»/«Заказчику» totals (string-decimal money). */
+export type CurrencyAmount = { currency: string; amount: string };
+
+/** The per-project grid response (one Card on the web page). */
+export type TimesheetGridResponse = {
+  month: string;
+  projectId: string;
+  projectName: string;
+  workDays: number;
+  /** `resolveWorkDays * 8` (INV-40), or 0 when unset. */
+  workHours: number;
+  workHoursSource: 'rates' | 'prod_calendar' | 'unset';
+  monthDays: number;
+  members: TimesheetGridRow[];
+  /** Column sums across members, keyed by day number. */
+  dayTotals: Record<string, number>;
+  totalsToPerformer: CurrencyAmount[];
+  totalsToClient: CurrencyAmount[];
+  /** Sum of every member's totalHours (gates the «→ В выплаты» button, payroll-nat). */
+  totalFilledHours: number;
+};
+
+/** The `{ projects: [...] }` envelope for GET /clients/:id/timesheet. */
+export type ClientTimesheetResponse = {
+  clientId: string;
+  clientName: string;
+  month: string;
+  projects: TimesheetGridResponse[];
+};
+
+/* ---- syncToPayments (payroll-nat / F-23) -------------------------------- */
+
+/** One soft-error note in the sync result (NULL client_role, 23505 race, …). */
+export const syncErrorSchema = z.object({
+  teamMemberId: z.string(),
+  devId: z.string(),
+  reason: z.string(),
+});
+export type SyncError = z.infer<typeof syncErrorSchema>;
+
+/** The sync result: counts + soft errors (G-15 stored/replayed response). */
+export const syncToPaymentsResponseSchema = z.object({
+  created: z.number().int(),
+  updated: z.number().int(),
+  skipped: z.number().int(),
+  errors: z.array(syncErrorSchema),
+});
+export type SyncToPaymentsResult = z.infer<typeof syncToPaymentsResponseSchema>;
+
+/** `?month=YYYY-MM` query for POST .../sync-to-payments. */
+export const syncMonthQuerySchema = z.object({ month: monthKey }).strict();

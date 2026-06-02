@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import {
+  CalendarClock,
   FolderKanban,
   Loader2,
   MoreHorizontal,
@@ -179,6 +180,11 @@ function ClientCardPage() {
         description={client.description ?? undefined}
         actions={
           <>
+            <Button variant="outline" asChild>
+              <Link to="/clients/$clientId/timesheet" params={{ clientId }}>
+                <CalendarClock className="size-4" /> Таймшит
+              </Link>
+            </Button>
             <Button variant="outline" onClick={() => setEditOpen(true)}>
               <Pencil className="size-4" /> Редактировать
             </Button>

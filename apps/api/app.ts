@@ -15,6 +15,7 @@ import { paymentsRoutes } from './routes/payments';
 import { performerRoutes } from './routes/performers';
 import { projectRoutes } from './routes/projects';
 import { cbrCurrencyRoutes, ratesRoutes } from './routes/rates';
+import { timesheetRoutes } from './routes/timesheet';
 import { userRoutes } from './routes/users';
 
 const app = new Hono();
@@ -93,6 +94,14 @@ apiRoutes.route('/assignments', assignmentRoutes);
 // (like /assignments) to keep the accumulated Hono RPC type within the TS
 // serializer limit; the web app calls it via the typed `apiFetch` client.
 apiRoutes.route('/payments', paymentsRoutes);
+
+// Timesheet grid (F-22) + syncToPayments (F-23) — epic payroll-9f5. Rooted on
+// the client (/clients/:id/timesheet). Shared module (G-01): curator+fd read,
+// no per-curator scoping. Mounted standalone (like /assignments and /payments)
+// to keep the accumulated Hono RPC type within the TS serializer limit. The
+// `:id` position-1 param name matches the `/clients` mount so RegExpRouter does
+// not throw UnsupportedPathError (which would shadow the /auth/** wildcard).
+apiRoutes.route('/clients/:id/timesheet', timesheetRoutes);
 
 app.use('/assets/*', serveStatic({ root: '/app/_static' }));
 app.get('/', serveStatic({ path: '/app/_static/index.html' }));
