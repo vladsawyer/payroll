@@ -3,12 +3,16 @@ import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { AppleIcon } from '@/assets/apple-icon';
 import { GoogleIcon } from '@/assets/google-icon';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { getSession, signIn } from '@/lib/auth-client';
+import { defaultLandingForRole, rateLimitMessage } from '@/lib/role-landing';
+
+const DEFAULT_REDIRECT = '/dashboard';
 
 export const Route = createFileRoute('/login')({
   beforeLoad: async () => {
@@ -21,7 +25,7 @@ export const Route = createFileRoute('/login')({
   },
   component: Login,
   validateSearch: (search: Record<string, unknown>) => ({
-    redirect: (search.redirect as string) || '/dashboard',
+    redirect: (search.redirect as string) || DEFAULT_REDIRECT,
   }),
 });
 
@@ -39,17 +43,30 @@ function Login() {
     setIsLoading(true);
     setError('');
 
-    try {
-      await signIn.email({
-        email,
-        password,
-      });
-      navigate({ to: redirect });
-    } catch (error) {
-      setError('Invalid email or password');
-    } finally {
+    // better-auth resolves with an `{ error }` shape (it does not throw on a
+    // failed sign-in), so we must inspect the result rather than rely on catch.
+    const { data, error: signInError } = await signIn.email({ email, password });
+
+    if (signInError) {
+      if (signInError.status === 429) {
+        // The 429 carries Retry-After; better-auth surfaces headers on the
+        // underlying fetch error. Fall back to the generic minutes message.
+        const retryAfter = Number(
+          (signInError as { headers?: Headers }).headers?.get?.('Retry-After')
+        );
+        setError(rateLimitMessage(Number.isFinite(retryAfter) ? retryAfter : null));
+      } else {
+        setError('Неверный email или пароль');
+      }
       setIsLoading(false);
+      return;
     }
+
+    // Prefer an explicit deep-link redirect; otherwise land per role.
+    const role = data?.user?.role as string | undefined;
+    const dest = redirect !== DEFAULT_REDIRECT ? redirect : defaultLandingForRole(role);
+    navigate({ to: dest });
+    setIsLoading(false);
   };
 
   const handleGoogleSignIn = async () => {
@@ -60,8 +77,8 @@ function Login() {
         provider: 'google',
         callbackURL: redirect,
       });
-    } catch (error) {
-      setError('Google sign in failed');
+    } catch {
+      setError('Не удалось войти через Google');
     } finally {
       setIsLoading(false);
     }
@@ -75,8 +92,8 @@ function Login() {
         provider: 'apple',
         callbackURL: redirect,
       });
-    } catch (error) {
-      setError('Apple sign in failed');
+    } catch {
+      setError('Не удалось войти через Apple');
     } finally {
       setIsLoading(false);
     }
@@ -87,8 +104,8 @@ function Login() {
       <div className="w-full max-w-md">
         <Card className="shadow-xl">
           <CardHeader className="space-y-1 text-center">
-            <CardTitle className="text-2xl font-semibold text-foreground">Welcome back</CardTitle>
-            <CardDescription>Sign in to your account to continue</CardDescription>
+            <CardTitle className="text-2xl font-semibold text-foreground">С возвращением</CardTitle>
+            <CardDescription>Войдите в свою учётную запись, чтобы продолжить</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-3">
@@ -99,7 +116,7 @@ function Login() {
                 disabled={isLoading}
               >
                 <GoogleIcon className="w-5 h-5 mr-2" />
-                Continue with Google
+                Войти через Google
               </Button>
               <Button
                 variant="outline"
@@ -108,7 +125,7 @@ function Login() {
                 disabled={isLoading}
               >
                 <AppleIcon className="w-5 h-5 mr-2" />
-                Continue with Apple
+                Войти через Apple
               </Button>
             </div>
 
@@ -117,21 +134,23 @@ function Login() {
                 <Separator className="w-full" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                <span className="bg-background px-2 text-muted-foreground">
+                  или войдите по email
+                </span>
               </div>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-medium">
-                  Email address
+                  Email
                 </Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="email"
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder="Введите ваш email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-10 h-11"
@@ -142,14 +161,14 @@ function Login() {
 
               <div className="space-y-2">
                 <Label htmlFor="password" className="text-sm font-medium">
-                  Password
+                  Пароль
                 </Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter your password"
+                    placeholder="Введите пароль"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="pl-10 pr-10 h-11"
@@ -173,25 +192,29 @@ function Login() {
                     className="h-4 w-4 text-primary focus:ring-primary border-input rounded"
                   />
                   <Label htmlFor="remember" className="text-sm text-muted-foreground">
-                    Remember me
+                    Запомнить меня
                   </Label>
                 </div>
                 <Button variant="link" asChild className="p-0 h-auto">
-                  <Link to="/forgot-password">Forgot password?</Link>
+                  <Link to="/forgot-password">Забыли пароль?</Link>
                 </Button>
               </div>
 
-              {error && <div className="text-red-500 text-sm text-center">{error}</div>}
+              {error && (
+                <Alert variant="destructive">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
 
               <Button type="submit" className="w-full h-11" disabled={isLoading}>
-                {isLoading ? 'Signing in...' : 'Sign in'}
+                {isLoading ? 'Вход...' : 'Войти'}
               </Button>
             </form>
 
             <div className="text-center text-sm text-muted-foreground">
-              Don't have an account?{' '}
+              Нет учётной записи?{' '}
               <Button variant="link" asChild className="p-0 h-auto">
-                <Link to="/register">Sign up</Link>
+                <Link to="/register">Зарегистрироваться</Link>
               </Button>
             </div>
           </CardContent>

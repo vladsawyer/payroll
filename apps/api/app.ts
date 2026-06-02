@@ -7,6 +7,7 @@ import { ServiceError } from './lib/errors';
 import { requireRole } from './lib/rbac';
 import { authRoutes } from './routes/auth';
 import { healthRoutes } from './routes/health';
+import { userRoutes } from './routes/users';
 
 const app = new Hono();
 
@@ -34,9 +35,18 @@ app.use('*', async (c, next) => {
   return next();
 });
 
+// Everything under /auth (Better Auth handler + invite endpoints + the sign-in
+// rate-limit) is owned by ONE catch-all route (routes/auth/index.ts). Hono's
+// default RegExpRouter shadows a `/**` wildcard for sibling specific paths, so
+// the invite endpoints cannot be a separate `.route('/auth', inviteRoutes)`
+// mount next to the auth `/**` — they are dispatched from inside authRoutes.
+// `/users` is a distinct prefix and mounts normally.
 const apiRoutes = app
   .basePath('/api/v1')
   .route('/health', healthRoutes)
+  // FD user administration (F-03): GET/PATCH/DELETE /users*.
+  .route('/users', userRoutes)
+  // Better Auth + invite + login rate-limit (F-01/F-02), one /auth/** owner.
   .route('/auth', authRoutes)
   // Smoke route proving the requireRole guard is wired end-to-end (200/401/403).
   // Downstream epics attach real role lists per the §2.1 matrix.

@@ -3,3 +3,4 @@ export * from './performer-fields';
 export * from './primitives';
 export * from './schemas';
 export * from './types';
+export * from './users';

@@ -53,7 +53,6 @@ function Register() {
         email,
         password,
         name,
-        roles: ['user'],
       });
     } catch (error) {
       setError('Failed to create account');

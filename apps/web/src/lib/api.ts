@@ -1,0 +1,83 @@
+import type { InvitePreviewResponse, Role, UserListItem } from '@payrollinc/shared';
+
+/**
+ * Thin typed fetch wrappers for the v1 API. Same-origin (vite proxies /api →
+ * the API), cookies sent automatically. On a non-2xx, throws an `ApiError`
+ * carrying the status + server message so callers can branch (e.g. 422).
+ */
+
+const BASE = '/api/v1';
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    credentials: 'include',
+    headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
+    ...init,
+  });
+  const text = await res.text();
+  const body = text ? JSON.parse(text) : undefined;
+  if (!res.ok) {
+    const message =
+      (body && typeof body === 'object' && 'error' in body && String(body.error)) ||
+      `Запрос не выполнен (${res.status})`;
+    throw new ApiError(res.status, message);
+  }
+  return body as T;
+}
+
+/* ---- Invites (F-02) ------------------------------------------------------ */
+
+export function previewInvite(token: string): Promise<InvitePreviewResponse> {
+  return request<InvitePreviewResponse>(`/auth/invite/${encodeURIComponent(token)}`);
+}
+
+export function acceptInvite(input: {
+  token: string;
+  name: string;
+  password: string;
+}): Promise<{ userId: string; role: Role; email: string }> {
+  return request('/auth/invite/accept', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function createInvite(input: { email: string; role: Role }): Promise<{
+  id: string;
+  email: string;
+  role: Role;
+  expiresAt: string;
+}> {
+  return request('/auth/invite', { method: 'POST', body: JSON.stringify(input) });
+}
+
+/* ---- User administration (F-03) ------------------------------------------ */
+
+export function listUsers(): Promise<{ users: UserListItem[] }> {
+  return request<{ users: UserListItem[] }>('/users');
+}
+
+export function updateUserRole(id: string, role: Role): Promise<unknown> {
+  return request(`/users/${id}`, { method: 'PATCH', body: JSON.stringify({ role }) });
+}
+
+export function setUserBanned(id: string, banned: boolean, banReason?: string): Promise<unknown> {
+  return request(`/users/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ banned, banReason }),
+  });
+}
+
+export function deleteUser(id: string): Promise<unknown> {
+  return request(`/users/${id}`, { method: 'DELETE' });
+}
