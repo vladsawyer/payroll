@@ -1,4 +1,0 @@
-[      82ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bdf9b3e9:20102
-[   20617ms] [ERROR] Failed to load resource: the server responded with a status of 428 (Precondition Required) @ http://localhost:5173/api/v1/clients/4f8ad0c6-354f-4e56-8a69-c3cdcf60adb7/timesheet/4d332c88-6a5a-458b-a1a5-94d260abe28a/b1849247-b4fd-4de8-a17b-3e537701fc81?month=2026-06:0
-[  351063ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bdf9b3e9:20102
-[  351181ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bdf9b3e9:20102

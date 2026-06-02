@@ -1,9 +1,0 @@
-[      80ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bdf9b3e9:20102
-[   69758ms] [ERROR] Failed to load resource: the server responded with a status of 428 (Precondition Required) @ http://localhost:5173/api/v1/clients/18c6d429-648c-410b-89f5-f1ce8c63b25e/timesheet/f53e75ae-3432-4822-863f-06f4e047fd15/03f87e1d-06cb-4adf-8746-51774cfee3ff?month=2026-06:0
-[  123651ms] [ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity) @ http://localhost:5173/api/v1/clients/18c6d429-648c-410b-89f5-f1ce8c63b25e/timesheet?month=2026-06&_t=1780410920666:0
-[  230818ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/v1/projects/f53e75ae-3432-4822-863f-06f4e047fd15:0
-[  230826ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/v1/clients/18c6d429-648c-410b-89f5-f1ce8c63b25e:0
-[  230833ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/v1/developers/b73f937b-ac66-4599-a2aa-657e40671ff1:0
-[  249356ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/v1/projects/f53e75ae-3432-4822-863f-06f4e047fd15:0
-[  249361ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/v1/clients/18c6d429-648c-410b-89f5-f1ce8c63b25e:0
-[  249366ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5173/api/v1/developers/b73f937b-ac66-4599-a2aa-657e40671ff1:0
