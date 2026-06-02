@@ -9,6 +9,7 @@
     "start": "bun index.ts",
     "test": "bun test --env-file=../../.env lib routes services test-helpers db worker",
     "seed:cbr": "bun run --env-file=../../.env services/seed-cbr-currencies.ts",
+    "seed:dev-users": "bun run --env-file=../../.env db/seed/dev-users.ts",
     "lint": "eslint .",
     "type-check": "tsc --noEmit"
   },

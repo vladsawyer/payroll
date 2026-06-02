@@ -690,6 +690,59 @@ export const assignmentRateHistoryInsertSchema = makeInsert(
   []
 );
 
+/* ---- Assignment request schemas (F-14 / payroll-tx7) --------------------
+ * Curator-facing CRUD inputs (distinct from the DB select/insert schemas
+ * above). Money is a string decimal (`money` codec, never JS float). The dedup
+ * triple is (dev_id, project_id, role) — INV-1 partial-unique. Rate edits flow
+ * through the dedicated `/:id/rate` endpoint (assignmentRateEditInput); the
+ * generic patch rejects rate fields so a rate change always appends history.
+ * ----------------------------------------------------------------------- */
+
+/** POST /assignments body (create). Seeds an assignment_rate_history row. */
+export const assignmentCreateInput = z
+  .object({
+    dev_id: id,
+    project_id: id,
+    role: z.string().trim().min(1, 'Роль обязательна'),
+    rate_type: assignmentRateTypeEnum,
+    rate: money,
+    rate_currency: currencyCode,
+    payout_currency: currencyCode,
+    contractor_id: id.nullable().optional(),
+    performer_id: id.nullable().optional(),
+    /** Optional override for the seeded history row's effective_from (YYYY-MM-DD). */
+    effective_from: isoDate.optional(),
+  })
+  .strict();
+export type AssignmentCreateInput = z.infer<typeof assignmentCreateInput>;
+
+/**
+ * PATCH /assignments/:id body (non-rate fields). A `role` change re-enters the
+ * INV-1 dedup space. NO `rate`/`rate_currency` here — those go through the rate
+ * endpoint so history is always appended (Tier-3 append-only).
+ */
+export const assignmentPatchInput = z
+  .object({
+    role: z.string().trim().min(1).optional(),
+    rate_type: assignmentRateTypeEnum.optional(),
+    payout_currency: currencyCode.optional(),
+    contractor_id: id.nullable().optional(),
+    performer_id: id.nullable().optional(),
+  })
+  .strict();
+export type AssignmentPatchInput = z.infer<typeof assignmentPatchInput>;
+
+/** PATCH /assignments/:id/rate body (inline rate edit → appends history). */
+export const assignmentRateEditInput = z
+  .object({
+    rate: money,
+    rate_currency: currencyCode,
+    /** Optional; defaults to first-of-month server-side when omitted. */
+    effective_from: isoDate.optional(),
+  })
+  .strict();
+export type AssignmentRateEditInput = z.infer<typeof assignmentRateEditInput>;
+
 export const projectTeamMemberSelectSchema = z.object({
   id,
   projectId: id,

@@ -5,6 +5,7 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { auth } from './lib/auth';
 import { ServiceError } from './lib/errors';
 import { requireRole } from './lib/rbac';
+import { assignmentRoutes } from './routes/assignments';
 import { authRoutes } from './routes/auth';
 import { clientRoutes } from './routes/clients';
 import { contractorRoutes } from './routes/contractors';
@@ -77,6 +78,14 @@ const apiRoutes = app
   // Smoke route proving the requireRole guard is wired end-to-end (200/401/403).
   // Downstream epics attach real role lists per the §2.1 matrix.
   .get('/_smoke', requireRole('fd'), (c) => c.json({ ok: true }));
+
+// Assignments (dev↔project↔role) + inline rate edit (F-14). Shared module
+// (G-01), visible to all curators; INV-1 dup → 422; auto-created during sync
+// (G-12). Mounted as a standalone statement (not folded into the typed
+// `apiRoutes` chain above) so the accumulated Hono RPC type stays within the
+// TS serializer limit (TS7056) — the route is registered at runtime all the
+// same. The web app calls it via the typed `apiFetch` client, not `hc<ApiRoutes>`.
+apiRoutes.route('/assignments', assignmentRoutes);
 
 app.use('/assets/*', serveStatic({ root: '/app/_static' }));
 app.get('/', serveStatic({ path: '/app/_static/index.html' }));

@@ -58,6 +58,14 @@ export function Header() {
                   asChild
                   className="text-muted-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
                 >
+                  <Link to="/assignments">Назначения</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="text-muted-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
+                >
                   <Link to="/rates">Параметры расчёта</Link>
                 </Button>
               </nav>

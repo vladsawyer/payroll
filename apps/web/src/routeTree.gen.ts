@@ -22,6 +22,7 @@ import { Route as _authenticatedDevelopersRouteImport } from './routes/__authent
 import { Route as _authenticatedDashboardRouteImport } from './routes/__authenticated/dashboard'
 import { Route as _authenticatedContractorsRouteImport } from './routes/__authenticated/contractors'
 import { Route as _authenticatedClientsRouteImport } from './routes/__authenticated/clients'
+import { Route as _authenticatedAssignmentsRouteImport } from './routes/__authenticated/assignments'
 import { Route as _authenticatedRatesIndexRouteImport } from './routes/__authenticated/rates.index'
 import { Route as _authenticatedRatesMonthRouteImport } from './routes/__authenticated/rates.$month'
 import { Route as _authenticatedProjectsProjectIdRouteImport } from './routes/__authenticated/projects.$projectId'
@@ -97,6 +98,12 @@ const _authenticatedClientsRoute = _authenticatedClientsRouteImport.update({
   path: '/clients',
   getParentRoute: () => _authenticatedRoute,
 } as any)
+const _authenticatedAssignmentsRoute =
+  _authenticatedAssignmentsRouteImport.update({
+    id: '/assignments',
+    path: '/assignments',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
 const _authenticatedRatesIndexRoute =
   _authenticatedRatesIndexRouteImport.update({
     id: '/rates/',
@@ -146,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/assignments': typeof _authenticatedAssignmentsRoute
   '/clients': typeof _authenticatedClientsRouteWithChildren
   '/contractors': typeof _authenticatedContractorsRoute
   '/dashboard': typeof _authenticatedDashboardRoute
@@ -167,6 +175,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/assignments': typeof _authenticatedAssignmentsRoute
   '/clients': typeof _authenticatedClientsRouteWithChildren
   '/contractors': typeof _authenticatedContractorsRoute
   '/dashboard': typeof _authenticatedDashboardRoute
@@ -190,6 +199,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/__authenticated/assignments': typeof _authenticatedAssignmentsRoute
   '/__authenticated/clients': typeof _authenticatedClientsRouteWithChildren
   '/__authenticated/contractors': typeof _authenticatedContractorsRoute
   '/__authenticated/dashboard': typeof _authenticatedDashboardRoute
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/assignments'
     | '/clients'
     | '/contractors'
     | '/dashboard'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/assignments'
     | '/clients'
     | '/contractors'
     | '/dashboard'
@@ -256,6 +268,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/__authenticated/assignments'
     | '/__authenticated/clients'
     | '/__authenticated/contractors'
     | '/__authenticated/dashboard'
@@ -375,6 +388,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _authenticatedClientsRouteImport
       parentRoute: typeof _authenticatedRoute
     }
+    '/__authenticated/assignments': {
+      id: '/__authenticated/assignments'
+      path: '/assignments'
+      fullPath: '/assignments'
+      preLoaderRoute: typeof _authenticatedAssignmentsRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
     '/__authenticated/rates/': {
       id: '/__authenticated/rates/'
       path: '/rates'
@@ -485,6 +505,7 @@ const _authenticatedProjectsRouteWithChildren =
   )
 
 interface _authenticatedRouteChildren {
+  _authenticatedAssignmentsRoute: typeof _authenticatedAssignmentsRoute
   _authenticatedClientsRoute: typeof _authenticatedClientsRouteWithChildren
   _authenticatedContractorsRoute: typeof _authenticatedContractorsRoute
   _authenticatedDashboardRoute: typeof _authenticatedDashboardRoute
@@ -497,6 +518,7 @@ interface _authenticatedRouteChildren {
 }
 
 const _authenticatedRouteChildren: _authenticatedRouteChildren = {
+  _authenticatedAssignmentsRoute: _authenticatedAssignmentsRoute,
   _authenticatedClientsRoute: _authenticatedClientsRouteWithChildren,
   _authenticatedContractorsRoute: _authenticatedContractorsRoute,
   _authenticatedDashboardRoute: _authenticatedDashboardRoute,
