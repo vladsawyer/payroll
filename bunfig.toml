@@ -1,0 +1,10 @@
+[test]
+# Never run compiled test duplicates from build output.
+#
+# `tsc` emits every *.test.ts into each package's gitignored dist/ as a *.test.js.
+# Without this guard, `bun test <pkg>` discovers BOTH the source *.test.ts AND the
+# stale dist/*.test.js and runs each suite twice. The compiled copies resolve
+# runtime paths relative to dist/ (e.g. import.meta.dir + "/drizzle"), so
+# path-dependent suites like packages/database/pg-trgm.int.test.ts fail there even
+# though the source suite passes — green in isolation, red in the full package run.
+pathIgnorePatterns = ["**/dist/**"]

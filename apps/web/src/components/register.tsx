@@ -25,7 +25,6 @@ const Register: React.FC<RegisterProps> = ({ onRegister }) => {
         email,
         password,
         name,
-        roles: ['user'],
       },
       {
         onSuccess: () => {

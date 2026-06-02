@@ -164,3 +164,5 @@ prod-server
 .dolt/
 *.db
 .beads-credential-key
+# Playwright MCP browser session logs (dogfood artifacts)
+.playwright-mcp/

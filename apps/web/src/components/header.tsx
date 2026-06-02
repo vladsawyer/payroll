@@ -13,6 +13,7 @@ import {
 import { Logo } from '@/components/ui/logo';
 import { ModeToggle } from '@/components/ui/theme-toggle';
 import { signOut, useSession } from '@/lib/auth-client';
+import { currentMonthKey } from '@/lib/payments/format';
 
 export function Header() {
   const { data: session } = useSession();
@@ -22,9 +23,83 @@ export function Header() {
     <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <Link to={session ? '/dashboard' : '/'}>
-            <Logo size="sm" />
-          </Link>
+          <div className="flex items-center gap-6">
+            <Link to={session ? '/dashboard' : '/'}>
+              <Logo size="sm" />
+            </Link>
+            {session ? (
+              <nav className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="text-muted-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
+                >
+                  <Link to="/dashboard">Дашборд</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="text-muted-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
+                >
+                  <Link to="/clients">Заказчики</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="text-muted-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
+                >
+                  <Link to="/projects">Проекты</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="text-muted-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
+                >
+                  <Link to="/assignments">Назначения</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="text-muted-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
+                >
+                  <Link to="/payments" search={{ month: currentMonthKey() }}>
+                    Выплаты
+                  </Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="text-muted-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
+                >
+                  <Link to="/reimbursements">Возмещения</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="text-muted-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
+                >
+                  <Link to="/doc-tasks" search={{ month: currentMonthKey() }}>
+                    Документы
+                  </Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  asChild
+                  className="text-muted-foreground data-[status=active]:text-foreground data-[status=active]:font-medium"
+                >
+                  <Link to="/rates">Параметры расчёта</Link>
+                </Button>
+              </nav>
+            ) : null}
+          </div>
 
           <div className="flex items-center space-x-2">
             <ModeToggle />

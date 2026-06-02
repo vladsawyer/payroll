@@ -15,7 +15,27 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as _authenticatedRouteImport } from './routes/__authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as InviteAcceptRouteImport } from './routes/invite.accept'
+import { Route as _authenticatedReimbursementsRouteImport } from './routes/__authenticated/reimbursements'
+import { Route as _authenticatedDocTasksRouteImport } from './routes/__authenticated/doc-tasks'
+import { Route as _authenticatedDevelopersRouteImport } from './routes/__authenticated/developers'
 import { Route as _authenticatedDashboardRouteImport } from './routes/__authenticated/dashboard'
+import { Route as _authenticatedContractorsRouteImport } from './routes/__authenticated/contractors'
+import { Route as _authenticatedAssignmentsRouteImport } from './routes/__authenticated/assignments'
+import { Route as _authenticatedRatesIndexRouteImport } from './routes/__authenticated/rates.index'
+import { Route as _authenticatedProjectsIndexRouteImport } from './routes/__authenticated/projects.index'
+import { Route as _authenticatedPerformersIndexRouteImport } from './routes/__authenticated/performers.index'
+import { Route as _authenticatedPaymentsIndexRouteImport } from './routes/__authenticated/payments.index'
+import { Route as _authenticatedClientsIndexRouteImport } from './routes/__authenticated/clients.index'
+import { Route as _authenticatedRatesMonthRouteImport } from './routes/__authenticated/rates.$month'
+import { Route as _authenticatedProjectsProjectIdRouteImport } from './routes/__authenticated/projects.$projectId'
+import { Route as _authenticatedPerformersIdRouteImport } from './routes/__authenticated/performers.$id'
+import { Route as _authenticatedPaymentsSummaryRouteImport } from './routes/__authenticated/payments.summary'
+import { Route as _authenticatedClientsClientIdRouteImport } from './routes/__authenticated/clients.$clientId'
+import { Route as _authenticatedAdminUsersRouteImport } from './routes/__authenticated/admin.users'
+import { Route as _authenticatedClientsClientIdIndexRouteImport } from './routes/__authenticated/clients.$clientId.index'
+import { Route as _authenticatedClientsClientIdTimesheetRouteImport } from './routes/__authenticated/clients.$clientId.timesheet'
+import { Route as _authenticatedProjectsProjectIdTeamMemberIdRouteImport } from './routes/__authenticated/projects.$projectId.team.$memberId'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -46,11 +66,129 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InviteAcceptRoute = InviteAcceptRouteImport.update({
+  id: '/invite/accept',
+  path: '/invite/accept',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const _authenticatedReimbursementsRoute =
+  _authenticatedReimbursementsRouteImport.update({
+    id: '/reimbursements',
+    path: '/reimbursements',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedDocTasksRoute = _authenticatedDocTasksRouteImport.update({
+  id: '/doc-tasks',
+  path: '/doc-tasks',
+  getParentRoute: () => _authenticatedRoute,
+} as any)
+const _authenticatedDevelopersRoute =
+  _authenticatedDevelopersRouteImport.update({
+    id: '/developers',
+    path: '/developers',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
 const _authenticatedDashboardRoute = _authenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => _authenticatedRoute,
 } as any)
+const _authenticatedContractorsRoute =
+  _authenticatedContractorsRouteImport.update({
+    id: '/contractors',
+    path: '/contractors',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedAssignmentsRoute =
+  _authenticatedAssignmentsRouteImport.update({
+    id: '/assignments',
+    path: '/assignments',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedRatesIndexRoute =
+  _authenticatedRatesIndexRouteImport.update({
+    id: '/rates/',
+    path: '/rates/',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedProjectsIndexRoute =
+  _authenticatedProjectsIndexRouteImport.update({
+    id: '/projects/',
+    path: '/projects/',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedPerformersIndexRoute =
+  _authenticatedPerformersIndexRouteImport.update({
+    id: '/performers/',
+    path: '/performers/',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedPaymentsIndexRoute =
+  _authenticatedPaymentsIndexRouteImport.update({
+    id: '/payments/',
+    path: '/payments/',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedClientsIndexRoute =
+  _authenticatedClientsIndexRouteImport.update({
+    id: '/clients/',
+    path: '/clients/',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedRatesMonthRoute =
+  _authenticatedRatesMonthRouteImport.update({
+    id: '/rates/$month',
+    path: '/rates/$month',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedProjectsProjectIdRoute =
+  _authenticatedProjectsProjectIdRouteImport.update({
+    id: '/projects/$projectId',
+    path: '/projects/$projectId',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedPerformersIdRoute =
+  _authenticatedPerformersIdRouteImport.update({
+    id: '/performers/$id',
+    path: '/performers/$id',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedPaymentsSummaryRoute =
+  _authenticatedPaymentsSummaryRouteImport.update({
+    id: '/payments/summary',
+    path: '/payments/summary',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedClientsClientIdRoute =
+  _authenticatedClientsClientIdRouteImport.update({
+    id: '/clients/$clientId',
+    path: '/clients/$clientId',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedAdminUsersRoute =
+  _authenticatedAdminUsersRouteImport.update({
+    id: '/admin/users',
+    path: '/admin/users',
+    getParentRoute: () => _authenticatedRoute,
+  } as any)
+const _authenticatedClientsClientIdIndexRoute =
+  _authenticatedClientsClientIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => _authenticatedClientsClientIdRoute,
+  } as any)
+const _authenticatedClientsClientIdTimesheetRoute =
+  _authenticatedClientsClientIdTimesheetRouteImport.update({
+    id: '/timesheet',
+    path: '/timesheet',
+    getParentRoute: () => _authenticatedClientsClientIdRoute,
+  } as any)
+const _authenticatedProjectsProjectIdTeamMemberIdRoute =
+  _authenticatedProjectsProjectIdTeamMemberIdRouteImport.update({
+    id: '/team/$memberId',
+    path: '/team/$memberId',
+    getParentRoute: () => _authenticatedProjectsProjectIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -58,7 +196,27 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/assignments': typeof _authenticatedAssignmentsRoute
+  '/contractors': typeof _authenticatedContractorsRoute
   '/dashboard': typeof _authenticatedDashboardRoute
+  '/developers': typeof _authenticatedDevelopersRoute
+  '/doc-tasks': typeof _authenticatedDocTasksRoute
+  '/reimbursements': typeof _authenticatedReimbursementsRoute
+  '/invite/accept': typeof InviteAcceptRoute
+  '/admin/users': typeof _authenticatedAdminUsersRoute
+  '/clients/$clientId': typeof _authenticatedClientsClientIdRouteWithChildren
+  '/payments/summary': typeof _authenticatedPaymentsSummaryRoute
+  '/performers/$id': typeof _authenticatedPerformersIdRoute
+  '/projects/$projectId': typeof _authenticatedProjectsProjectIdRouteWithChildren
+  '/rates/$month': typeof _authenticatedRatesMonthRoute
+  '/clients': typeof _authenticatedClientsIndexRoute
+  '/payments': typeof _authenticatedPaymentsIndexRoute
+  '/performers': typeof _authenticatedPerformersIndexRoute
+  '/projects': typeof _authenticatedProjectsIndexRoute
+  '/rates': typeof _authenticatedRatesIndexRoute
+  '/clients/$clientId/timesheet': typeof _authenticatedClientsClientIdTimesheetRoute
+  '/clients/$clientId/': typeof _authenticatedClientsClientIdIndexRoute
+  '/projects/$projectId/team/$memberId': typeof _authenticatedProjectsProjectIdTeamMemberIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -66,7 +224,26 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/assignments': typeof _authenticatedAssignmentsRoute
+  '/contractors': typeof _authenticatedContractorsRoute
   '/dashboard': typeof _authenticatedDashboardRoute
+  '/developers': typeof _authenticatedDevelopersRoute
+  '/doc-tasks': typeof _authenticatedDocTasksRoute
+  '/reimbursements': typeof _authenticatedReimbursementsRoute
+  '/invite/accept': typeof InviteAcceptRoute
+  '/admin/users': typeof _authenticatedAdminUsersRoute
+  '/payments/summary': typeof _authenticatedPaymentsSummaryRoute
+  '/performers/$id': typeof _authenticatedPerformersIdRoute
+  '/projects/$projectId': typeof _authenticatedProjectsProjectIdRouteWithChildren
+  '/rates/$month': typeof _authenticatedRatesMonthRoute
+  '/clients': typeof _authenticatedClientsIndexRoute
+  '/payments': typeof _authenticatedPaymentsIndexRoute
+  '/performers': typeof _authenticatedPerformersIndexRoute
+  '/projects': typeof _authenticatedProjectsIndexRoute
+  '/rates': typeof _authenticatedRatesIndexRoute
+  '/clients/$clientId/timesheet': typeof _authenticatedClientsClientIdTimesheetRoute
+  '/clients/$clientId': typeof _authenticatedClientsClientIdIndexRoute
+  '/projects/$projectId/team/$memberId': typeof _authenticatedProjectsProjectIdTeamMemberIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -76,7 +253,27 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/__authenticated/assignments': typeof _authenticatedAssignmentsRoute
+  '/__authenticated/contractors': typeof _authenticatedContractorsRoute
   '/__authenticated/dashboard': typeof _authenticatedDashboardRoute
+  '/__authenticated/developers': typeof _authenticatedDevelopersRoute
+  '/__authenticated/doc-tasks': typeof _authenticatedDocTasksRoute
+  '/__authenticated/reimbursements': typeof _authenticatedReimbursementsRoute
+  '/invite/accept': typeof InviteAcceptRoute
+  '/__authenticated/admin/users': typeof _authenticatedAdminUsersRoute
+  '/__authenticated/clients/$clientId': typeof _authenticatedClientsClientIdRouteWithChildren
+  '/__authenticated/payments/summary': typeof _authenticatedPaymentsSummaryRoute
+  '/__authenticated/performers/$id': typeof _authenticatedPerformersIdRoute
+  '/__authenticated/projects/$projectId': typeof _authenticatedProjectsProjectIdRouteWithChildren
+  '/__authenticated/rates/$month': typeof _authenticatedRatesMonthRoute
+  '/__authenticated/clients/': typeof _authenticatedClientsIndexRoute
+  '/__authenticated/payments/': typeof _authenticatedPaymentsIndexRoute
+  '/__authenticated/performers/': typeof _authenticatedPerformersIndexRoute
+  '/__authenticated/projects/': typeof _authenticatedProjectsIndexRoute
+  '/__authenticated/rates/': typeof _authenticatedRatesIndexRoute
+  '/__authenticated/clients/$clientId/timesheet': typeof _authenticatedClientsClientIdTimesheetRoute
+  '/__authenticated/clients/$clientId/': typeof _authenticatedClientsClientIdIndexRoute
+  '/__authenticated/projects/$projectId/team/$memberId': typeof _authenticatedProjectsProjectIdTeamMemberIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -86,7 +283,27 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/assignments'
+    | '/contractors'
     | '/dashboard'
+    | '/developers'
+    | '/doc-tasks'
+    | '/reimbursements'
+    | '/invite/accept'
+    | '/admin/users'
+    | '/clients/$clientId'
+    | '/payments/summary'
+    | '/performers/$id'
+    | '/projects/$projectId'
+    | '/rates/$month'
+    | '/clients'
+    | '/payments'
+    | '/performers'
+    | '/projects'
+    | '/rates'
+    | '/clients/$clientId/timesheet'
+    | '/clients/$clientId/'
+    | '/projects/$projectId/team/$memberId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -94,7 +311,26 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/assignments'
+    | '/contractors'
     | '/dashboard'
+    | '/developers'
+    | '/doc-tasks'
+    | '/reimbursements'
+    | '/invite/accept'
+    | '/admin/users'
+    | '/payments/summary'
+    | '/performers/$id'
+    | '/projects/$projectId'
+    | '/rates/$month'
+    | '/clients'
+    | '/payments'
+    | '/performers'
+    | '/projects'
+    | '/rates'
+    | '/clients/$clientId/timesheet'
+    | '/clients/$clientId'
+    | '/projects/$projectId/team/$memberId'
   id:
     | '__root__'
     | '/'
@@ -103,7 +339,27 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/__authenticated/assignments'
+    | '/__authenticated/contractors'
     | '/__authenticated/dashboard'
+    | '/__authenticated/developers'
+    | '/__authenticated/doc-tasks'
+    | '/__authenticated/reimbursements'
+    | '/invite/accept'
+    | '/__authenticated/admin/users'
+    | '/__authenticated/clients/$clientId'
+    | '/__authenticated/payments/summary'
+    | '/__authenticated/performers/$id'
+    | '/__authenticated/projects/$projectId'
+    | '/__authenticated/rates/$month'
+    | '/__authenticated/clients/'
+    | '/__authenticated/payments/'
+    | '/__authenticated/performers/'
+    | '/__authenticated/projects/'
+    | '/__authenticated/rates/'
+    | '/__authenticated/clients/$clientId/timesheet'
+    | '/__authenticated/clients/$clientId/'
+    | '/__authenticated/projects/$projectId/team/$memberId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -113,6 +369,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  InviteAcceptRoute: typeof InviteAcceptRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -159,6 +416,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/invite/accept': {
+      id: '/invite/accept'
+      path: '/invite/accept'
+      fullPath: '/invite/accept'
+      preLoaderRoute: typeof InviteAcceptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/__authenticated/reimbursements': {
+      id: '/__authenticated/reimbursements'
+      path: '/reimbursements'
+      fullPath: '/reimbursements'
+      preLoaderRoute: typeof _authenticatedReimbursementsRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/doc-tasks': {
+      id: '/__authenticated/doc-tasks'
+      path: '/doc-tasks'
+      fullPath: '/doc-tasks'
+      preLoaderRoute: typeof _authenticatedDocTasksRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/developers': {
+      id: '/__authenticated/developers'
+      path: '/developers'
+      fullPath: '/developers'
+      preLoaderRoute: typeof _authenticatedDevelopersRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
     '/__authenticated/dashboard': {
       id: '/__authenticated/dashboard'
       path: '/dashboard'
@@ -166,15 +451,194 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _authenticatedDashboardRouteImport
       parentRoute: typeof _authenticatedRoute
     }
+    '/__authenticated/contractors': {
+      id: '/__authenticated/contractors'
+      path: '/contractors'
+      fullPath: '/contractors'
+      preLoaderRoute: typeof _authenticatedContractorsRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/assignments': {
+      id: '/__authenticated/assignments'
+      path: '/assignments'
+      fullPath: '/assignments'
+      preLoaderRoute: typeof _authenticatedAssignmentsRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/rates/': {
+      id: '/__authenticated/rates/'
+      path: '/rates'
+      fullPath: '/rates'
+      preLoaderRoute: typeof _authenticatedRatesIndexRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/projects/': {
+      id: '/__authenticated/projects/'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof _authenticatedProjectsIndexRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/performers/': {
+      id: '/__authenticated/performers/'
+      path: '/performers'
+      fullPath: '/performers'
+      preLoaderRoute: typeof _authenticatedPerformersIndexRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/payments/': {
+      id: '/__authenticated/payments/'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof _authenticatedPaymentsIndexRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/clients/': {
+      id: '/__authenticated/clients/'
+      path: '/clients'
+      fullPath: '/clients'
+      preLoaderRoute: typeof _authenticatedClientsIndexRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/rates/$month': {
+      id: '/__authenticated/rates/$month'
+      path: '/rates/$month'
+      fullPath: '/rates/$month'
+      preLoaderRoute: typeof _authenticatedRatesMonthRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/projects/$projectId': {
+      id: '/__authenticated/projects/$projectId'
+      path: '/projects/$projectId'
+      fullPath: '/projects/$projectId'
+      preLoaderRoute: typeof _authenticatedProjectsProjectIdRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/performers/$id': {
+      id: '/__authenticated/performers/$id'
+      path: '/performers/$id'
+      fullPath: '/performers/$id'
+      preLoaderRoute: typeof _authenticatedPerformersIdRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/payments/summary': {
+      id: '/__authenticated/payments/summary'
+      path: '/payments/summary'
+      fullPath: '/payments/summary'
+      preLoaderRoute: typeof _authenticatedPaymentsSummaryRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/clients/$clientId': {
+      id: '/__authenticated/clients/$clientId'
+      path: '/clients/$clientId'
+      fullPath: '/clients/$clientId'
+      preLoaderRoute: typeof _authenticatedClientsClientIdRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/admin/users': {
+      id: '/__authenticated/admin/users'
+      path: '/admin/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof _authenticatedAdminUsersRouteImport
+      parentRoute: typeof _authenticatedRoute
+    }
+    '/__authenticated/clients/$clientId/': {
+      id: '/__authenticated/clients/$clientId/'
+      path: '/'
+      fullPath: '/clients/$clientId/'
+      preLoaderRoute: typeof _authenticatedClientsClientIdIndexRouteImport
+      parentRoute: typeof _authenticatedClientsClientIdRoute
+    }
+    '/__authenticated/clients/$clientId/timesheet': {
+      id: '/__authenticated/clients/$clientId/timesheet'
+      path: '/timesheet'
+      fullPath: '/clients/$clientId/timesheet'
+      preLoaderRoute: typeof _authenticatedClientsClientIdTimesheetRouteImport
+      parentRoute: typeof _authenticatedClientsClientIdRoute
+    }
+    '/__authenticated/projects/$projectId/team/$memberId': {
+      id: '/__authenticated/projects/$projectId/team/$memberId'
+      path: '/team/$memberId'
+      fullPath: '/projects/$projectId/team/$memberId'
+      preLoaderRoute: typeof _authenticatedProjectsProjectIdTeamMemberIdRouteImport
+      parentRoute: typeof _authenticatedProjectsProjectIdRoute
+    }
   }
 }
 
+interface _authenticatedClientsClientIdRouteChildren {
+  _authenticatedClientsClientIdTimesheetRoute: typeof _authenticatedClientsClientIdTimesheetRoute
+  _authenticatedClientsClientIdIndexRoute: typeof _authenticatedClientsClientIdIndexRoute
+}
+
+const _authenticatedClientsClientIdRouteChildren: _authenticatedClientsClientIdRouteChildren =
+  {
+    _authenticatedClientsClientIdTimesheetRoute:
+      _authenticatedClientsClientIdTimesheetRoute,
+    _authenticatedClientsClientIdIndexRoute:
+      _authenticatedClientsClientIdIndexRoute,
+  }
+
+const _authenticatedClientsClientIdRouteWithChildren =
+  _authenticatedClientsClientIdRoute._addFileChildren(
+    _authenticatedClientsClientIdRouteChildren,
+  )
+
+interface _authenticatedProjectsProjectIdRouteChildren {
+  _authenticatedProjectsProjectIdTeamMemberIdRoute: typeof _authenticatedProjectsProjectIdTeamMemberIdRoute
+}
+
+const _authenticatedProjectsProjectIdRouteChildren: _authenticatedProjectsProjectIdRouteChildren =
+  {
+    _authenticatedProjectsProjectIdTeamMemberIdRoute:
+      _authenticatedProjectsProjectIdTeamMemberIdRoute,
+  }
+
+const _authenticatedProjectsProjectIdRouteWithChildren =
+  _authenticatedProjectsProjectIdRoute._addFileChildren(
+    _authenticatedProjectsProjectIdRouteChildren,
+  )
+
 interface _authenticatedRouteChildren {
+  _authenticatedAssignmentsRoute: typeof _authenticatedAssignmentsRoute
+  _authenticatedContractorsRoute: typeof _authenticatedContractorsRoute
   _authenticatedDashboardRoute: typeof _authenticatedDashboardRoute
+  _authenticatedDevelopersRoute: typeof _authenticatedDevelopersRoute
+  _authenticatedDocTasksRoute: typeof _authenticatedDocTasksRoute
+  _authenticatedReimbursementsRoute: typeof _authenticatedReimbursementsRoute
+  _authenticatedAdminUsersRoute: typeof _authenticatedAdminUsersRoute
+  _authenticatedClientsClientIdRoute: typeof _authenticatedClientsClientIdRouteWithChildren
+  _authenticatedPaymentsSummaryRoute: typeof _authenticatedPaymentsSummaryRoute
+  _authenticatedPerformersIdRoute: typeof _authenticatedPerformersIdRoute
+  _authenticatedProjectsProjectIdRoute: typeof _authenticatedProjectsProjectIdRouteWithChildren
+  _authenticatedRatesMonthRoute: typeof _authenticatedRatesMonthRoute
+  _authenticatedClientsIndexRoute: typeof _authenticatedClientsIndexRoute
+  _authenticatedPaymentsIndexRoute: typeof _authenticatedPaymentsIndexRoute
+  _authenticatedPerformersIndexRoute: typeof _authenticatedPerformersIndexRoute
+  _authenticatedProjectsIndexRoute: typeof _authenticatedProjectsIndexRoute
+  _authenticatedRatesIndexRoute: typeof _authenticatedRatesIndexRoute
 }
 
 const _authenticatedRouteChildren: _authenticatedRouteChildren = {
+  _authenticatedAssignmentsRoute: _authenticatedAssignmentsRoute,
+  _authenticatedContractorsRoute: _authenticatedContractorsRoute,
   _authenticatedDashboardRoute: _authenticatedDashboardRoute,
+  _authenticatedDevelopersRoute: _authenticatedDevelopersRoute,
+  _authenticatedDocTasksRoute: _authenticatedDocTasksRoute,
+  _authenticatedReimbursementsRoute: _authenticatedReimbursementsRoute,
+  _authenticatedAdminUsersRoute: _authenticatedAdminUsersRoute,
+  _authenticatedClientsClientIdRoute:
+    _authenticatedClientsClientIdRouteWithChildren,
+  _authenticatedPaymentsSummaryRoute: _authenticatedPaymentsSummaryRoute,
+  _authenticatedPerformersIdRoute: _authenticatedPerformersIdRoute,
+  _authenticatedProjectsProjectIdRoute:
+    _authenticatedProjectsProjectIdRouteWithChildren,
+  _authenticatedRatesMonthRoute: _authenticatedRatesMonthRoute,
+  _authenticatedClientsIndexRoute: _authenticatedClientsIndexRoute,
+  _authenticatedPaymentsIndexRoute: _authenticatedPaymentsIndexRoute,
+  _authenticatedPerformersIndexRoute: _authenticatedPerformersIndexRoute,
+  _authenticatedProjectsIndexRoute: _authenticatedProjectsIndexRoute,
+  _authenticatedRatesIndexRoute: _authenticatedRatesIndexRoute,
 }
 
 const _authenticatedRouteWithChildren = _authenticatedRoute._addFileChildren(
@@ -188,6 +652,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  InviteAcceptRoute: InviteAcceptRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

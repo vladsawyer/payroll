@@ -17,6 +17,10 @@
     "type-check": {
       "dependsOn": ["^type-check"]
     },
+    "test": {
+      "outputs": [],
+      "cache": false
+    },
     "db:generate": {
       "cache": false
     },

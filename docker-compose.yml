@@ -39,6 +39,9 @@ services:
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:8000}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev_only_secret_change_me_please_0123456789abcdef}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@example.invalid}
+      WORKER_ENABLED: ${WORKER_ENABLED:-true}
+      SENTRY_DSN: ${SENTRY_DSN:-}
       NODE_ENV: production
       PORT: "8000"
     ports:
